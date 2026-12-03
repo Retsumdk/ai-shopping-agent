@@ -1,0 +1,6 @@
+# Queries the PoC kit runs against every source. One section, one row label per query.
+# The label is what the feasibility report calls the row; the value is the text sent to the source.
+queries:
+  coat: wool coat women
+  sneaker: walking sneakers women
+  handbag: leather work handbag

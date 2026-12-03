@@ -1,0 +1,358 @@
+{
+ "captured_at": "2026-12-01T09:00:00+00:00",
+ "items": [
+  {
+   "record_id": "fd-0001",
+   "source_id": "fixture-feed",
+   "query": "wool coat women",
+   "url": "https://fixture-feed.example/p/fd-0001",
+   "title": "Aldergate double-faced wool coat",
+   "brand": "Aldergate",
+   "category": "outerwear",
+   "gtin": "0012345678905",
+   "mpn": "AG-DW-01",
+   "size": "10",
+   "colour": "charcoal",
+   "material": "80% wool / 20% polyamide",
+   "price": {
+    "amount": "289.00",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "340.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": "30 days free",
+   "image_url": "https://cdn.fixture-feed.example/fd-0001.jpg"
+  },
+  {
+   "record_id": "fd-0002",
+   "source_id": "fixture-feed",
+   "query": "wool coat women",
+   "url": "https://fixture-feed.example/p/fd-0002",
+   "title": "Northmoor belted wool blend coat",
+   "brand": "Northmoor",
+   "category": "outerwear",
+   "gtin": "0012345678912",
+   "mpn": "NM-BL-14",
+   "size": "12",
+   "colour": "camel",
+   "material": "70% wool / 30% polyester",
+   "price": {
+    "amount": "179.50",
+    "currency": "USD"
+   },
+   "list_price": null,
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "9.95",
+    "currency": "USD"
+   },
+   "returns": "30 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0002.jpg"
+  },
+  {
+   "record_id": "fd-0003",
+   "source_id": "fixture-feed",
+   "query": "wool coat women",
+   "url": "https://fixture-feed.example/p/fd-0003",
+   "title": "Sable & Finch tailored wool coat",
+   "brand": "Sable & Finch",
+   "category": "outerwear",
+   "gtin": "0012345678929",
+   "mpn": "SF-TL-03",
+   "size": "8",
+   "colour": "navy",
+   "material": "100% wool",
+   "price": {
+    "amount": "410.00",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "460.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": "14 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0003.jpg"
+  },
+  {
+   "record_id": "fd-0003",
+   "source_id": "fixture-feed",
+   "query": "wool coat women",
+   "url": "https://fixture-feed.example/p/fd-0003",
+   "title": "Sable & Finch tailored wool coat",
+   "brand": "Sable & Finch",
+   "category": "outerwear",
+   "gtin": "0012345678929",
+   "mpn": "SF-TL-03",
+   "size": "8",
+   "colour": "navy",
+   "material": "100% wool",
+   "price": {
+    "amount": "410.00",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "460.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": "14 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0003.jpg"
+  },
+  {
+   "record_id": "fd-0004",
+   "source_id": "fixture-feed",
+   "query": "wool coat women",
+   "url": "https://fixture-feed.example/p/fd-0004",
+   "title": "Harrow Row cropped wool jacket",
+   "brand": "Harrow Row",
+   "category": "outerwear",
+   "gtin": null,
+   "mpn": null,
+   "size": "S",
+   "colour": "oatmeal",
+   "material": null,
+   "price": {
+    "amount": "129.00",
+    "currency": "USD"
+   },
+   "list_price": null,
+   "availability": "out_of_stock",
+   "delivery_cost": null,
+   "returns": "final sale",
+   "image_url": "https://cdn.fixture-feed.example/fd-0004.jpg"
+  },
+  {
+   "record_id": "fd-0005",
+   "source_id": "fixture-feed",
+   "query": "wool coat women",
+   "url": "https://fixture-feed.example/p/fd-0005",
+   "title": "Beaumont longline wool coat",
+   "brand": "Beaumont",
+   "category": "outerwear",
+   "gtin": "0012345678943",
+   "mpn": "BM-LG-22",
+   "size": "14",
+   "colour": "black",
+   "material": "90% wool / 10% cashmere",
+   "price": {
+    "amount": "520.00",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "585.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": null,
+   "image_url": "https://cdn.fixture-feed.example/fd-0005.jpg"
+  },
+  {
+   "record_id": "fd-0101",
+   "source_id": "fixture-feed",
+   "query": "walking sneakers women",
+   "url": "https://fixture-feed.example/p/fd-0101",
+   "title": "Kestrel Pace walking sneaker",
+   "brand": "Kestrel",
+   "category": "footwear",
+   "gtin": "0012345679001",
+   "mpn": "KS-PC-01",
+   "size": "7.5",
+   "colour": "white",
+   "material": "mesh / rubber",
+   "price": {
+    "amount": "89.99",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "110.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": "30 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0101.jpg"
+  },
+  {
+   "record_id": "fd-0102",
+   "source_id": "fixture-feed",
+   "query": "walking sneakers women",
+   "url": "https://fixture-feed.example/p/fd-0102",
+   "title": "Kestrel Pace walking sneaker wide fit",
+   "brand": "Kestrel",
+   "category": "footwear",
+   "gtin": "0012345679018",
+   "mpn": "KS-PC-02W",
+   "size": "7.5 XW",
+   "colour": "white",
+   "material": "mesh / rubber",
+   "price": {
+    "amount": "89.99",
+    "currency": "USD"
+   },
+   "list_price": null,
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "5.50",
+    "currency": "USD"
+   },
+   "returns": "30 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0102.jpg"
+  },
+  {
+   "record_id": "fd-0103",
+   "source_id": "fixture-feed",
+   "query": "walking sneakers women",
+   "url": "https://fixture-feed.example/p/fd-0103",
+   "title": "Trailmark Everyday walker",
+   "brand": "Trailmark",
+   "category": "footwear",
+   "gtin": null,
+   "mpn": null,
+   "size": "8",
+   "colour": "grey",
+   "material": null,
+   "price": {
+    "amount": "64.00",
+    "currency": "USD"
+   },
+   "list_price": null,
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": null,
+   "image_url": "https://cdn.fixture-feed.example/fd-0103.jpg"
+  },
+  {
+   "record_id": "fd-0201",
+   "source_id": "fixture-feed",
+   "query": "leather work handbag",
+   "url": "https://fixture-feed.example/p/fd-0201",
+   "title": "Aldergate structured leather work tote",
+   "brand": "Aldergate",
+   "category": "bags",
+   "gtin": "0012345679100",
+   "mpn": "AG-TT-01",
+   "size": "One size",
+   "colour": "black",
+   "material": "100% leather",
+   "price": {
+    "amount": "289.00",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "340.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "returns": "30 days free",
+   "image_url": "https://cdn.fixture-feed.example/fd-0201.jpg"
+  },
+  {
+   "record_id": "fd-0202",
+   "source_id": "fixture-feed",
+   "query": "leather work handbag",
+   "url": "https://fixture-feed.example/p/fd-0202",
+   "title": "Marlowe slim leather work bag",
+   "brand": "Marlowe",
+   "category": "bags",
+   "gtin": "0012345679117",
+   "mpn": "MW-SL-05",
+   "size": "One size",
+   "colour": "tan",
+   "material": "100% leather",
+   "price": {
+    "amount": "199.00",
+    "currency": "USD"
+   },
+   "list_price": null,
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "9.95",
+    "currency": "USD"
+   },
+   "returns": "30 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0202.jpg"
+  },
+  {
+   "record_id": "fd-0203",
+   "source_id": "fixture-feed",
+   "query": "leather work handbag",
+   "url": "https://fixture-feed.example/p/fd-0203",
+   "title": "Marlowe slim leather work bag",
+   "brand": "Marlowe",
+   "category": "bags",
+   "gtin": "0012345679117",
+   "mpn": "MW-SL-05",
+   "size": "One size",
+   "colour": "espresso",
+   "material": "100% leather",
+   "price": {
+    "amount": "199.00",
+    "currency": "USD"
+   },
+   "list_price": null,
+   "availability": "preorder",
+   "delivery_cost": null,
+   "returns": "30 days",
+   "image_url": "https://cdn.fixture-feed.example/fd-0203.jpg"
+  },
+  {
+   "record_id": "fd-0204",
+   "source_id": "fixture-feed",
+   "query": "leather work handbag",
+   "url": "https://fixture-feed.example/p/fd-0204",
+   "title": "Cairn coated-canvas work tote",
+   "brand": "Cairn",
+   "category": "bags",
+   "gtin": null,
+   "mpn": null,
+   "size": "One size",
+   "colour": "olive",
+   "material": null,
+   "price": {
+    "amount": "118.00",
+    "currency": "USD"
+   },
+   "list_price": {
+    "amount": "140.00",
+    "currency": "USD"
+   },
+   "availability": "in_stock",
+   "delivery_cost": {
+    "amount": "4.95",
+    "currency": "USD"
+   },
+   "returns": null,
+   "image_url": "https://cdn.fixture-feed.example/fd-0204.jpg"
+  }
+ ]
+}

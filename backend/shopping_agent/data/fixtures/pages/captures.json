@@ -1,0 +1,28 @@
+{
+  "captured_at": "2026-12-01T09:05:00+00:00",
+  "note": "listing captures replayed as live: observed_at is the replay moment, captured_at is when the page was taken",
+  "captures": [
+    {
+      "query": "wool coat women",
+      "listing": "listing.html",
+      "category": "outerwear",
+      "details": {
+        "https://fixtures.example/pages/p-3001.html": "p-3001.html",
+        "https://fixtures.example/pages/p-3002.html": "p-3002.html",
+        "https://fixtures.example/pages/p-3003.html": "p-3003.html",
+        "https://fixtures.example/pages/p-3004.html": "p-3004.html",
+        "https://fixtures.example/pages/p-3005.html": "p-3005.html"
+      }
+    },
+    {
+      "query": "leather work handbag",
+      "listing": "handbags.html",
+      "category": "handbags",
+      "details": {
+        "https://fixture-page.example/aldergate/tote-black": "aldergate-tote-black.html",
+        "https://fixture-page.example/marlowe/slim-tan": "marlowe-slim-tan.html",
+        "https://fixture-page.example/marlowe/slim-espresso": "marlowe-slim-espresso.html"
+      }
+    }
+  ]
+}

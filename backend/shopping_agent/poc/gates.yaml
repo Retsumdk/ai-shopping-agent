@@ -1,0 +1,12 @@
+# Phase A thresholds (DOC-06 gates A1-A3). A source is proposed for rollout only when all three
+# pass on its own numbers; the report prints the measured value beside each threshold so a FAIL
+# says what would have to change, not just that it failed.
+a1_access:
+  min_offers_per_query: 3
+  max_error_rate: 0.05
+a2_quality:
+  min_field_coverage: 0.55
+  min_identity_rate: 0.30
+  max_duplicate_rate: 0.30
+a3_freshness:
+  min_fresh_rate: 0.95

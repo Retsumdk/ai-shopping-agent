@@ -1,0 +1,227 @@
+{
+ "captured_at": "2026-12-01T09:00:00+00:00",
+ "endpoint": "https://api.fixture-market.example/v2/items",
+ "page_size_cap": 4,
+ "items": [
+  {
+   "id": "ap-9001",
+   "query": "wool coat women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9001",
+   "title": "Beaumont longline wool coat",
+   "brand": {
+    "name": "Beaumont"
+   },
+   "gtin": "0012345678943",
+   "size": "14",
+   "colour": "black",
+   "category": "outerwear",
+   "price": {
+    "value": "520.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "0.00",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9002",
+   "query": "wool coat women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9002",
+   "title": "Northmoor belted wool blend coat",
+   "brand": {
+    "name": "Northmoor"
+   },
+   "gtin": "0012345678912",
+   "size": "12",
+   "colour": "camel",
+   "category": "outerwear",
+   "price": {
+    "value": "185.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "9.95",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9003",
+   "query": "wool coat women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9003",
+   "title": "Harrow Row wool-rich car coat",
+   "brand": {
+    "name": "Harrow Row"
+   },
+   "gtin": null,
+   "size": "M",
+   "colour": "olive",
+   "category": "outerwear",
+   "price": {
+    "value": "215.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": null
+  },
+  {
+   "id": "ap-9004",
+   "query": "wool coat women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9004",
+   "title": "Aldergate double-faced wool coat",
+   "brand": {
+    "name": "Aldergate"
+   },
+   "gtin": "0012345678905",
+   "size": "10",
+   "colour": "charcoal",
+   "category": "outerwear",
+   "price": {
+    "value": "292.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "0.00",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9101",
+   "query": "walking sneakers women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9101",
+   "title": "Kestrel Pace walking sneaker",
+   "brand": {
+    "name": "Kestrel"
+   },
+   "gtin": "0012345679001",
+   "size": "7.5",
+   "colour": "white",
+   "category": "footwear",
+   "price": {
+    "value": "92.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "0.00",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9102",
+   "query": "walking sneakers women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9102",
+   "title": "Trailmark Everyday walker",
+   "brand": {
+    "name": "Trailmark"
+   },
+   "gtin": null,
+   "size": "8",
+   "colour": "grey",
+   "category": "footwear",
+   "price": {
+    "value": "62.50",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "0.00",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9103",
+   "query": "walking sneakers women",
+   "url": "https://api.fixture-market.example/v2/items/ap-9103",
+   "title": "Kestrel Pace walking sneaker wide fit",
+   "brand": {
+    "name": "Kestrel"
+   },
+   "gtin": "0012345679018",
+   "size": "7.5 XW",
+   "colour": "white",
+   "category": "footwear",
+   "price": {
+    "value": "94.00",
+    "currency": "USD"
+   },
+   "stock_status": "OUT_OF_STOCK",
+   "shipping": null
+  },
+  {
+   "id": "ap-9201",
+   "query": "leather work handbag",
+   "url": "https://api.fixture-market.example/v2/items/ap-9201",
+   "title": "Aldergate structured leather work tote",
+   "brand": {
+    "name": "Aldergate"
+   },
+   "gtin": "0012345679100",
+   "size": "One size",
+   "colour": "black",
+   "category": "bags",
+   "price": {
+    "value": "295.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "0.00",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9202",
+   "query": "leather work handbag",
+   "url": "https://api.fixture-market.example/v2/items/ap-9202",
+   "title": "Marlowe slim leather work bag",
+   "brand": {
+    "name": "Marlowe"
+   },
+   "gtin": "0012345679117",
+   "size": "One size",
+   "colour": "tan",
+   "category": "bags",
+   "price": {
+    "value": "205.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "7.50",
+    "currency": "USD"
+   }
+  },
+  {
+   "id": "ap-9203",
+   "query": "leather work handbag",
+   "url": "https://api.fixture-market.example/v2/items/ap-9203",
+   "title": "Cairn coated-canvas work tote",
+   "brand": {
+    "name": "Cairn"
+   },
+   "gtin": null,
+   "size": "One size",
+   "colour": "olive",
+   "category": "bags",
+   "price": {
+    "value": "112.00",
+    "currency": "USD"
+   },
+   "stock_status": "IN_STOCK",
+   "shipping": {
+    "cost": "4.95",
+    "currency": "USD"
+   }
+  }
+ ],
+ "scripted_faults": {
+  "2": {
+   "status": 503,
+   "times": 1
+  }
+ }
+}
