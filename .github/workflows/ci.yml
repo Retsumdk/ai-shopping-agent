@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+      - name: Install
+        run: |
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+      - name: Lint
+        run: .venv/bin/ruff check .
+      - name: Types
+        run: .venv/bin/mypy shopping_agent tests
+      - name: Import boundaries
+        run: .venv/bin/lint-imports
+      - name: Tests and coverage
+        run: .venv/bin/python -m pytest --cov=shopping_agent --cov-report=term-missing
+      - name: Build
+        run: uv build --wheel
