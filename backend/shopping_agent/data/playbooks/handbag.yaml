@@ -1,0 +1,10 @@
+# Work-handbag playbook. No body size scale: the fit questions are capacity and
+# device fit, which are measurements, not a dress size.
+id: handbag
+label: Work handbags
+aliases: handbag, handbags, tote, totes, work bag, shoulder bag, leather bag, bag
+size_scales:
+attributes: brand, category, colour, material, composition, dimensions, capacity_litres, strap_drop_cm, closure, laptop_fit, returns, delivery, price, image
+mandatory: material, dimensions, returns
+evidence: dimensions, material, returns
+weights: material=0.25, capacity_litres=0.20, laptop_fit=0.15, price=0.15, returns=0.15, delivery=0.10

@@ -1,0 +1,11 @@
+# Coat playbook (DOC-03 §4). Flat YAML: `key: value`, lists comma-separated, weights
+# as attribute=number. Anything deeper raises, so an edit cannot quietly become a
+# structure the loader only half reads.
+id: coat
+label: Coats and jackets
+aliases: coat, coats, jacket, jackets, parka, trench, overcoat, outerwear, wool coat, puffer
+size_scales: apparel_women, apparel_men
+attributes: brand, category, size, colour, material, composition, fit, length, warmth, hood, waterproof, size_chart, returns, delivery, price, image
+mandatory: composition, size, returns
+evidence: composition, size_chart, returns
+weights: fit=0.30, warmth=0.20, composition=0.15, price=0.15, returns=0.10, delivery=0.10

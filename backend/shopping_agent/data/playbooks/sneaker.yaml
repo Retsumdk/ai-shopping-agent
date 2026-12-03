@@ -1,0 +1,10 @@
+# Walking-sneaker playbook. Footwear uses whole and half numeric bands; alpha sizing
+# does not apply, and the loader will reject it here.
+id: sneaker
+label: Walking sneakers
+aliases: sneaker, sneakers, trainer, trainers, walking shoe, walking shoes, running shoe, shoe, shoes
+size_scales: footwear_women, footwear_men
+attributes: brand, category, size, colour, material, composition, cushioning, fit, drop_mm, width, terrain, waterproof, weight_g, stack_height_mm, size_chart, returns, delivery, price, image
+mandatory: size, returns, weight_g
+evidence: size_chart, returns, weight_g
+weights: cushioning=0.30, fit=0.20, weight_g=0.15, price=0.15, returns=0.10, delivery=0.10

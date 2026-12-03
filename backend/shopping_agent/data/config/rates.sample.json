@@ -1,0 +1,20 @@
+{
+  "base": "USD",
+  "as_of": "2026-12-01T00:00:00+00:00",
+  "source": "illustrative sample shipped with the demo, not a market feed",
+  "illustrative": true,
+  "rates": {
+    "USD": "1",
+    "EUR": "1.09",
+    "GBP": "1.27",
+    "CAD": "0.72",
+    "AUD": "0.65",
+    "JPY": "0.0066",
+    "CHF": "1.13",
+    "SEK": "0.095",
+    "NOK": "0.091",
+    "DKK": "0.146",
+    "PLN": "0.25",
+    "INR": "0.012"
+  }
+}
