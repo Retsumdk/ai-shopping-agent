@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from sqlalchemy import Engine, inspect, text
+from typing import cast
+
+from sqlalchemy import Engine, String, inspect, text
 
 from tests.conftest import alembic_config
 
@@ -30,7 +32,7 @@ def test_upgrade_creates_every_canonical_table(migrated_engine: Engine) -> None:
 def test_offer_price_is_numeric_with_a_currency_code(migrated_engine: Engine) -> None:
     columns = {c["name"]: c for c in inspect(migrated_engine).get_columns("offers")}
     assert columns["price_amount"]["type"].__class__.__name__ == "NUMERIC"
-    currency_type = columns["price_currency"]["type"]
+    currency_type = cast(String, columns["price_currency"]["type"])
     assert currency_type.length == 3
 
 
