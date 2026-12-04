@@ -1,0 +1,7 @@
+# Coverage floors for the market overview. Below any of these the overview says the sample is too
+# thin to describe a market, and names the floor it missed instead of quoting a confident median.
+# `max_missing_rate` is a ceiling: the share of listings allowed to omit the least-reported attribute.
+version: coverage-2026.1
+min_variants: 5
+min_sources: 2
+max_missing_rate: 0.6

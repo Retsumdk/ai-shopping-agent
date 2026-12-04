@@ -1,0 +1,14 @@
+# Funnel caps (DOC-03 cost control). These are starting values to be tuned with evaluation data,
+# not a promise: DOC-03 forbids treating the illustrative funnel as a product guarantee.
+# Flat file: `defaults.<cap>`, `source.<source-id>.<cap>`, `category.<category-id>.<cap>`.
+# Any other block or cap name raises. Coverage floors live in coverage.yaml.
+version: funnel-2026.1
+defaults.max_pages: 3
+defaults.records_per_query: 20
+defaults.records_per_source: 60
+defaults.shortlist: 20
+defaults.per_brand: 3
+defaults.per_source_in_shortlist: 8
+source.fixture-feed.records_per_source: 40
+source.fixture-api.records_per_query: 10
+source.fixture-page.records_per_query: 10
