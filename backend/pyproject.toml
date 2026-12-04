@@ -9,6 +9,8 @@ dependencies = [
   "pydantic>=2.9,<3",
   "sqlalchemy>=2.0,<3",
   "alembic>=1.13,<2",
+  # FastAPI 0.165 calls the 3-argument telemetry get_logger; 1.46 removed it.
+  "opentelemetry-api>=1.44,<1.46",
 ]
 
 [project.optional-dependencies]
