@@ -1,0 +1,185 @@
+{
+  "captured_at": "2026-11-30T18:00:00+00:00",
+  "note": "Frozen review captures. One set per product/variant page; text is synthetic but written the way reviews are actually written, including negatives, hedges and one irrelevant paragraph.",
+  "sets": [
+    {
+      "subject": "p-3003",
+      "variant": "Bone / UK 8",
+      "reviews": [
+        {
+          "id": "r-3003-01",
+          "rating": 3,
+          "verified_purchase": true,
+          "at": "2026-11-18T10:12:00+00:00",
+          "text": "Lovely walker but the toe box runs narrow. I have average-width feet and my little toe rubbed by the end of the first mile."
+        },
+        {
+          "id": "r-3003-02",
+          "rating": 4,
+          "verified_purchase": true,
+          "at": "2026-11-15T09:02:00+00:00",
+          "text": "True to size for me and comfortable from day one. The toe box is a little tight across the toe, so try before you buy if you are between sizes."
+        },
+        {
+          "id": "r-3003-03",
+          "rating": 3,
+          "verified_purchase": true,
+          "at": "2026-11-09T16:40:00+00:00",
+          "text": "Wanted to love these. Runs narrow through the midfoot and the toe box pinched toes on a long walk."
+        },
+        {
+          "id": "r-3003-04",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-10-28T08:25:00+00:00",
+          "text": "Perfect for school runs, took my usual size and they fit as expected. Delivery was quick too."
+        },
+        {
+          "id": "r-3003-05",
+          "rating": 4,
+          "verified_purchase": true,
+          "at": "2026-10-20T19:03:00+00:00",
+          "text": "Narrow fit compared with my old pair; I swapped a half size up and now they are fine. Sole grips well on wet pavement."
+        },
+        {
+          "id": "r-3003-06",
+          "rating": 2,
+          "verified_purchase": false,
+          "at": "2026-10-11T12:55:00+00:00",
+          "text": "Too narrow. My daughter could not get her foot in without loosening every lace. Colour is nice though."
+        },
+        {
+          "id": "r-3003-07",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-09-30T07:18:00+00:00",
+          "text": "True to size and very light. I took my usual size and they have been fine for six weeks of daily wear."
+        },
+        {
+          "id": "r-3003-08",
+          "rating": 4,
+          "verified_purchase": true,
+          "at": "2026-09-22T13:31:00+00:00",
+          "text": "Sizing is true to size, no break-in needed. The laces are a bit short but that is a small thing."
+        },
+        {
+          "id": "r-3003-09",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-09-14T17:44:00+00:00",
+          "text": "Bought these for a city trip and walked twenty kilometres a day with no blisters. My usual size fits exactly."
+        }
+      ]
+    },
+    {
+      "subject": "p-3001",
+      "variant": "Grey / XS",
+      "reviews": [
+        {
+          "id": "r-3001-01",
+          "rating": 3,
+          "verified_purchase": true,
+          "at": "2026-11-21T11:05:00+00:00",
+          "text": "Warm coat, but the sleeves run long on me - the cuffs cover my hands when my arms are down."
+        },
+        {
+          "id": "r-3001-02",
+          "rating": 4,
+          "verified_purchase": true,
+          "at": "2026-11-12T15:20:00+00:00",
+          "text": "The sleeves are long, I had them shortened by a tailor and now it is perfect. Wool is thick and warm."
+        },
+        {
+          "id": "r-3001-03",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-10-30T09:41:00+00:00",
+          "text": "Beautiful coat, sleeves too long for me but the fit everywhere else is excellent."
+        },
+        {
+          "id": "r-3001-04",
+          "rating": 4,
+          "verified_purchase": false,
+          "at": "2026-10-02T18:12:00+00:00",
+          "text": "Sleeves run short on my tall frame, otherwise a good buy."
+        }
+      ]
+    },
+    {
+      "subject": "p-3004",
+      "variant": "Black",
+      "reviews": [
+        {
+          "id": "r-3004-01",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-11-20T10:00:00+00:00",
+          "text": "Quality leather, well made, the stitching is even and the handles feel solid."
+        },
+        {
+          "id": "r-3004-02",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-11-17T12:30:00+00:00",
+          "text": "Thick leather that has softened nicely in a month. Sturdy enough for a laptop and a water bottle."
+        },
+        {
+          "id": "r-3004-03",
+          "rating": 5,
+          "verified_purchase": false,
+          "at": "2026-11-11T08:15:00+00:00",
+          "text": "Well made bag, quality leather, exactly what I wanted for work."
+        },
+        {
+          "id": "r-3004-04",
+          "rating": 5,
+          "verified_purchase": true,
+          "at": "2026-11-06T16:45:00+00:00",
+          "text": "Sturdy and well made. The base holds its shape even when full."
+        },
+        {
+          "id": "r-3004-05",
+          "rating": 4,
+          "verified_purchase": true,
+          "at": "2026-10-29T07:50:00+00:00",
+          "text": "Good quality leather for the price, though the lining is thin."
+        },
+        {
+          "id": "r-3004-06",
+          "rating": 1,
+          "verified_purchase": true,
+          "at": "2026-11-19T19:22:00+00:00",
+          "text": "Cheap leather that started peeling at the corner within three weeks. Fell apart. Very disappointed."
+        },
+        {
+          "id": "r-3004-07",
+          "rating": 2,
+          "verified_purchase": true,
+          "at": "2026-11-13T14:10:00+00:00",
+          "text": "Thin leather, flimsy handles, and the strap frayed. Not what the photos suggest."
+        },
+        {
+          "id": "r-3004-08",
+          "rating": 1,
+          "verified_purchase": true,
+          "at": "2026-11-07T11:33:00+00:00",
+          "text": "Fell apart after a month of light use. Cheap leather, avoid."
+        },
+        {
+          "id": "r-3004-09",
+          "rating": 2,
+          "verified_purchase": false,
+          "at": "2026-10-31T20:05:00+00:00",
+          "text": "Flimsy and thin leather. Returned it."
+        },
+        {
+          "id": "r-3004-10",
+          "rating": 1,
+          "verified_purchase": true,
+          "at": "2026-10-24T09:18:00+00:00",
+          "text": "Cheap leather, the coating cracked along the top edge. Not worth the money."
+        }
+      ]
+    }
+  ]
+}
