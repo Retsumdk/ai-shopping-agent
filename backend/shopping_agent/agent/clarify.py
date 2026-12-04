@@ -66,7 +66,9 @@ class Question:
             "options": [{"value": option.value, "label": option.label} for option in self.options],
             "free_text": self.free_text,
             "not_sure": self.allow_not_sure,
-            "decide_for_me": self.allow_decide_for_me,
+            # A question with no safe default cannot be decided for the user, so it must not
+            # offer the button: the payload and the refusal have to agree (D-44).
+            "decide_for_me": self.allow_decide_for_me and self.default_value is not None,
             "default": self.default_value,
             "default_label": self.default_label,
         }

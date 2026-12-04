@@ -57,6 +57,9 @@ def test_a_question_carries_its_reason_and_the_stage_its_answer_moves() -> None:
     assert size.options, "a size offers the common bands, with free text for the rest"
     assert size.default_value is None, "a size has no safe default, so decide-for-me is refused"
     assert size.payload()["not_sure"] is True
+    assert size.payload()["decide_for_me"] is False, (
+        "the page must not offer a button the answer would refuse (D-44)"
+    )
 
 
 def test_size_refuses_decide_for_me_because_a_default_would_be_a_guess() -> None:

@@ -257,10 +257,14 @@ def _score_payload(score: Score) -> dict[str, object]:
 
 def _price_factors(records: list[OfferRecord]) -> dict[str, float]:
     """One utility per record: its price read against the cheapest and dearest in the sample."""
-    amounts = [record.price.amount for record in records]
+    amounts = [record.price.amount for record in records if record.price is not None]
+    if not amounts:
+        return {}
     low, high = min(amounts), max(amounts)
     factors: dict[str, float] = {}
     for record in records:
+        if record.price is None:
+            continue
         if high == low:
             factors[record.record_id] = 1.0
         else:
@@ -269,7 +273,7 @@ def _price_factors(records: list[OfferRecord]) -> dict[str, float]:
     return factors
 
 
-def _ranking_factors(record: OfferRecord, verdict: ItemVerdict, price: float) -> dict[str, float | None]:
+def _ranking_factors(record: OfferRecord, verdict: ItemVerdict, price: float | None) -> dict[str, float | None]:
     returns = record.returns.casefold() if record.returns else ""
     factors: dict[str, float | None] = {
         "cost": price,
@@ -402,7 +406,7 @@ class MissionService:
             )
             score = score_item(
                 record.record_id,
-                _ranking_factors(record, verdict, prices[record.record_id]),
+                _ranking_factors(record, verdict, prices.get(record.record_id)),
                 config=self._config,
                 evidence_confidence=1.0 if verdict.verified else 0.5 if verdict.compliant else 0.2,
             )
