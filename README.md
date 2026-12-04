@@ -30,12 +30,21 @@ cd backend
 
 - `backend/shopping_agent/models` — canonical entities (product, variant, offer, claim, mission …)
 - `backend/shopping_agent/db` — SQLAlchemy tables and engine plumbing (SQLite locally, PostgreSQL-compatible)
+- `backend/shopping_agent/connectors` — the connector contract, three fixture sources, certification and the PoC kit
+- `backend/shopping_agent/normalize` — units, currency, sizes, colours, materials, category playbooks, offer identity
+- `backend/shopping_agent/funnel` — query plan, config-budgeted retrieval, deterministic prefilter, shortlist
+- `backend/shopping_agent/market` — market overview computed from stored offers (counts, quantiles, missing rates, trade-offs)
+- `backend/shopping_agent/selection.py` — one criterion judged against one set of facts (PASS / FAIL / UNKNOWN)
+- `backend/shopping_agent/agent` — intake, clarification and versioned requirements
+- `backend/shopping_agent/passport` — consented profile facts, export and delete
 - `backend/shopping_agent/api` — FastAPI app, `/healthz`, versioned routes under `/api/v1`
 - `backend/migrations` — Alembic; the migration is the schema
 - `docs/` — architecture, connector and data-source notes
 
 ## Status
 
-Milestone 1 (skeleton, canonical model, migrations, CI, health check) is complete; the connector
-layer, evidence engine and ranking follow in later milestones. Data access rights are a separate,
+Milestones 1–5 are complete: canonical model and schema, the connector contract with three fixture
+sources and certification, normalisation and offer identity, intake/clarification/requirements and
+the consented profile store, and the funnel with its market overview. Enrichment and the evidence
+engine, ranking and the app shell follow in later milestones. Data access rights are a separate,
 client-funded decision — see `docs/DATA-SOURCES.md` when it lands.
