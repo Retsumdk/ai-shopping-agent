@@ -10,4 +10,5 @@ for _ in $(seq 1 50); do
   if curl -fsS "http://127.0.0.1:$PORT/healthz" > /dev/null 2>&1; then break; fi
   sleep 0.2
 done
-python3 tests/e2e/primary_journey.py --base "http://127.0.0.1:$PORT"
+if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
+"$PYTHON" tests/e2e/primary_journey.py --base "http://127.0.0.1:$PORT"

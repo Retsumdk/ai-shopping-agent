@@ -119,7 +119,8 @@ def test_handoff_revalidates_and_says_whether_the_link_names_the_variant() -> No
     assert package["refresh"]["checked_at"]
     assert package["url"].startswith("https://")
     assert isinstance(package["link"]["exact"], bool)
-    assert package["warnings"] == ([] if package["link"]["exact"] and package["refresh"]["state"] == "current" else package["warnings"])
+    exact_and_current = package["link"]["exact"] and package["refresh"]["state"] == "current"
+    assert package["warnings"] == ([] if exact_and_current else package["warnings"])
     assert package["refresh"]["can_claim_live"] is (package["refresh"]["state"] == "current")
 
 

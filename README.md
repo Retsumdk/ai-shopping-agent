@@ -2,7 +2,8 @@
 
 An AI shopping agent that researches a product brief, shows what the evidence supports and
 hands the customer an exact retailer link. This repository holds the backend engine
-(`backend/`), the PWA (`frontend/`, from milestone 8) and the design record (`docs/`).
+(`backend/`) and the installable PWA it serves (`backend/shopping_agent/static/`), plus the
+design record (`docs/`).
 
 The conversational layer is thin on purpose: the commerce-data library
 (`connectors`, `normalize`, `funnel`, `enrich`, `evidence`, `ranking`, `market`) has no
@@ -16,6 +17,7 @@ uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/alembic upgrade head
 .venv/bin/uvicorn shopping_agent.api.main:app --port 8000
 curl localhost:8000/healthz
+open http://localhost:8000/          # the installable app (the API is under /api/v1)
 ```
 
 ## Check it
@@ -24,7 +26,17 @@ curl localhost:8000/healthz
 cd backend
 .venv/bin/ruff check . && .venv/bin/mypy shopping_agent tests && .venv/bin/lint-imports
 .venv/bin/python -m pytest --cov=shopping_agent
+.venv/bin/python -m playwright install chromium   # once
+bash tests/e2e/run_e2e.sh
 ```
+
+`tests/e2e/run_e2e.sh` starts the app on port 8124, walks the primary journey in Chromium, opens the
+evidence drawer, reaches the hand-off and runs axe on three screens; one serious violation fails it.
+To point it at an app already running: `python3 tests/e2e/primary_journey.py --base http://127.0.0.1:8000`.
+
+`tests/e2e/vendor/axe.min.js` is axe-core 4.14.1, MPL-2.0, vendored so the accessibility
+check runs without a network. Playwright is in the `dev` extra; install its Chromium once with
+`.venv/bin/python -m playwright install chromium`.
 
 ## Layout
 
@@ -40,7 +52,9 @@ cd backend
 - `backend/shopping_agent/selection.py` — one criterion judged against one set of facts (PASS / FAIL / UNKNOWN)
 - `backend/shopping_agent/agent` — intake, clarification and versioned requirements
 - `backend/shopping_agent/passport` — consented profile facts, export and delete
-- `backend/shopping_agent/api` — FastAPI app, `/healthz`, versioned routes under `/api/v1`
+- `backend/shopping_agent/api` — FastAPI app, `/healthz`, the mission service and the versioned routes under `/api/v1`
+- `backend/shopping_agent/handoff` — the final revalidation (how old the price is) and the exact-variant link
+- `backend/shopping_agent/static` — the PWA: composer, questions, market, options, choice, evidence drawer, offline shell
 - `backend/migrations` — Alembic; the migration is the schema
 - `docs/` — architecture, connector and data-source notes
 
@@ -53,6 +67,11 @@ engine — page parsing, size-chart OCR with validation, review propositions, th
 table and a checker that refuses a sentence no current claim backs — and the ranking engine: seven
 hard gates in DOC-04 order, weighted utility with a declared missing-data policy, delivered cost
 whose unknown components are never zero-filled, "choose for me" with its trade-off, and a
-config-digested ranking record that replays bit-for-bit. The app shell follows in the next
-milestones. Data access rights are a separate,
-client-funded decision — see `docs/DATA-SOURCES.md` when it lands.
+config-digested ranking record that replays bit-for-bit.
+
+Milestone 8 is complete: the PWA reads one API, every product fact on a card carries the
+claim id that backs it, the evidence drawer shows the fact, its freshness and the rules it
+was judged against, and the hand-off revalidates the price and says whether the shop link
+names the variant. The primary journey runs in a real browser with zero serious axe
+violations. Data access rights are still a separate, client-funded decision — see
+`docs/DATA-SOURCES.md` when it lands.
