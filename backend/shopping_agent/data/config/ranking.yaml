@@ -1,0 +1,31 @@
+# Ranking configuration (DOC-04 §5). Values, not constants, so a ranking can be replayed bit-for-bit.
+# Flat file: `weight.<factor>`, `tax.<DESTINATION>`, and the named settings below. Any other key raises.
+# Weights are relative; they are renormalised over the factors an item actually has.
+version: ranking-2026.1
+weight.fit: 1.0
+weight.material: 0.9
+weight.quality: 0.7
+weight.cost: 1.2
+weight.delivery: 0.6
+weight.returns: 0.4
+weight.comfort: 0.5
+weight.style: 0.3
+weight.evidence: 0.5
+# A missing optional factor must not silently become a zero. `neutral` drops it from the weights;
+# `penalise` also deducts missing.penalty of the factor's share, and says so in the breakdown.
+missing.policy: neutral
+missing.penalty: 0.15
+penalty.uncertainty: 0.30
+penalty.risk: 0.25
+penalty.conflict: 0.25
+penalty.stale: 0.40
+gate.min_identity_confidence: 0.70
+gate.deadline_confidence: 0.60
+review.support: 5
+diversity.per_brand: 2
+# Delivered-cost tax is an estimate only where a rate is configured. No row for US: rates vary by
+# state, so a US total stays incomplete rather than being zero-filled (AC-08).
+tax.GB: 0.20
+tax.DE: 0.19
+tax.FR: 0.20
+tax.NL: 0.21

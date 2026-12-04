@@ -36,6 +36,7 @@ cd backend
 - `backend/shopping_agent/market` — market overview computed from stored offers (counts, quantiles, missing rates, trade-offs)
 - `backend/shopping_agent/enrich` — page parsing (JSON-LD, microdata, DOM), size-chart OCR with validation, vision kept to style, proposition-based review claims
 - `backend/shopping_agent/evidence` — observations to claims, the DOC-04 §3 resolution table, precedence, freshness and the claim checker
+- `backend/shopping_agent/ranking` — the seven hard gates in DOC-04 order, weighted utility with a declared missing-data policy, delivered cost with honest components, "choose for me", and a replayable ranking record
 - `backend/shopping_agent/selection.py` — one criterion judged against one set of facts (PASS / FAIL / UNKNOWN)
 - `backend/shopping_agent/agent` — intake, clarification and versioned requirements
 - `backend/shopping_agent/passport` — consented profile facts, export and delete
@@ -45,10 +46,13 @@ cd backend
 
 ## Status
 
-Milestones 1–6 are complete: canonical model and schema, the connector contract with three fixture
+Milestones 1–7 are complete: canonical model and schema, the connector contract with three fixture
 sources and certification, normalisation and offer identity, intake/clarification/requirements and
-the consented profile store, the funnel with its market overview, and the enrichment and evidence
+the consented profile store, the funnel with its market overview, the enrichment and evidence
 engine — page parsing, size-chart OCR with validation, review propositions, the claim resolution
-table and a checker that refuses a sentence no current claim backs. Ranking and the app shell follow
-in later milestones. Data access rights are a separate,
+table and a checker that refuses a sentence no current claim backs — and the ranking engine: seven
+hard gates in DOC-04 order, weighted utility with a declared missing-data policy, delivered cost
+whose unknown components are never zero-filled, "choose for me" with its trade-off, and a
+config-digested ranking record that replays bit-for-bit. The app shell follows in the next
+milestones. Data access rights are a separate,
 client-funded decision — see `docs/DATA-SOURCES.md` when it lands.
