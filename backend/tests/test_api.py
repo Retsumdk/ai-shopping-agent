@@ -12,7 +12,7 @@ def test_healthz_is_ok_without_a_database() -> None:
     with TestClient(create_app()) as client:
         response = client.get("/healthz")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": __version__, "stage": "m1"}
+    assert response.json() == {"status": "ok", "version": __version__, "stage": "m8"}
 
 
 def test_versioned_healthz_is_ok() -> None:
