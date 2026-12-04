@@ -79,7 +79,7 @@ violations.
 Milestone 9 is complete: the same app runs as a static page with no server. `python demo/build.py`
 stages the shipped PWA unchanged plus the Python package and a boot script that starts Pyodide and
 answers each `/api/v1` call through `shopping_agent.api.bridge` — the same dispatch table the FastAPI
-routes use, with a parity test that holds the two answers equal. The public demo is that bundle on
+routes use, with a parity test that holds the two answers equal. The public demo ships as that bundle on
 GitHub Pages.
 
 ## Demo
