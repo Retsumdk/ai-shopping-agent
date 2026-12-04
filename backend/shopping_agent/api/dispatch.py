@@ -87,7 +87,12 @@ def dispatch(
         if method == "POST" and path == f"{PREFIX}/missions":
             text = str(body.get("text", ""))
             if not 3 <= len(text) <= 2000:
-                return error(422, "bad_text", "Describe what you need in a few words.", "Between 3 and 2000 characters.")
+                return error(
+                    422,
+                    "bad_text",
+                    "Describe what you need in a few words.",
+                    "Between 3 and 2000 characters.",
+                )
             mission = service.create(text)
             return 201, service.mission_payload(mission)
 
@@ -130,7 +135,10 @@ def dispatch(
             top = 3 if kind == "top3" else 10
             ranked = service.results(mission_id, top=top)
             if kind == "cheaper":
-                items = ranked.get("items") or []
+                raw = ranked.get("items")
+                items: list[dict[str, Any]] = (
+                    [row for row in raw if isinstance(row, dict)] if isinstance(raw, list) else []
+                )
                 rows = sorted(items, key=lambda row: Decimal(str((row.get("price") or {}).get("amount", "0"))))
                 return 200, {**ranked, "items": rows}
             return 200, ranked

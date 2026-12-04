@@ -63,7 +63,9 @@ def _journey(client: TestClient) -> dict[str, Any]:
     }
 
 
-def _bridge(method: str, path: str, body: dict[str, Any] | None = None, query: dict[str, str] | None = None) -> Any:
+def _bridge(
+    method: str, path: str, body: dict[str, Any] | None = None, query: dict[str, str] | None = None
+) -> Any:
     answer = json.loads(
         bridge.answer(json.dumps({"method": method, "path": path, "body": body or {}, "query": query or {}}))
     )
@@ -131,5 +133,7 @@ def test_the_demo_bundle_carries_the_engine_it_imports() -> None:
         "shopping_agent/static/app.js",
     ]
     for path in required:
-        assert any(name == path or name.startswith(path + "/") for name in names), f"{path} is not in the demo bundle"
+        assert any(name == path or name.startswith(path + "/") for name in names), (
+            f"{path} is not in the demo bundle"
+        )
     assert not any("__pycache__" in name or name.endswith(".pyc") for name in names)

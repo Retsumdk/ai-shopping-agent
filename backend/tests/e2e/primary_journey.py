@@ -48,7 +48,7 @@ def tab_to(page: Page, tag: str, limit: int = 12) -> bool:
 def keyboard_run(page: Page, base: str) -> None:
     """No mouse: Tab to the request box, type, Tab to Research, then answer and continue by keys."""
     page.goto(base + "/", wait_until="networkidle")
-    assert page.keyboard.press("Tab") is None
+    page.keyboard.press("Tab")
     assert page.evaluate("() => document.activeElement !== document.body"), "focus moves on Tab"
     assert tab_to(page, "TEXTAREA"), "the request box is reachable by Tab"
     page.keyboard.type(REQUEST[:60])

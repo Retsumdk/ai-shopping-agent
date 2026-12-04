@@ -22,7 +22,7 @@ def client() -> TestClient:
 def researched(app: TestClient) -> dict[str, object]:
     created = app.post("/api/v1/missions", json={"text": COAT})
     assert created.status_code == 201
-    mission = created.json()
+    mission: dict[str, object] = created.json()
     answered = app.post(f"/api/v1/missions/{mission['mission_id']}/answers", json={"answers": []})
     assert answered.status_code == 200
     overview = app.post(f"/api/v1/missions/{mission['mission_id']}/research")

@@ -74,5 +74,23 @@ Milestone 8 is complete: the PWA reads one API, every product fact on a card car
 claim id that backs it, the evidence drawer shows the fact, its freshness and the rules it
 was judged against, and the hand-off revalidates the price and says whether the shop link
 names the variant. The primary journey runs in a real browser with zero serious axe
-violations. Data access rights are still a separate, client-funded decision — see
-`docs/DATA-SOURCES.md` when it lands.
+violations.
+
+Milestone 9 is complete: the same app runs as a static page with no server. `python demo/build.py`
+stages the shipped PWA unchanged plus the Python package and a boot script that starts Pyodide and
+answers each `/api/v1` call through `shopping_agent.api.bridge` — the same dispatch table the FastAPI
+routes use, with a parity test that holds the two answers equal. The public demo is that bundle on
+GitHub Pages.
+
+## Demo
+
+```bash
+cd backend
+python demo/build.py --serve      # builds demo/dist and serves it on http://127.0.0.1:8130
+```
+
+Open the page, describe a request, answer the one or two questions, and walk market → options →
+choice. Everything is computed in the browser by the product's own engine; there is no backend and
+no sign-in. The CDN copy of Pyodide is fetched on first load, so the very first paint needs a network
+connection; afterwards the shell is cached by the service worker. Data access rights are still a separate, client-funded decision — see
+`docs/DATA-SOURCES.md` (the ten questions the brief asked, answered against this code).
