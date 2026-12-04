@@ -31,7 +31,8 @@ bash tests/e2e/run_e2e.sh
 ```
 
 `tests/e2e/run_e2e.sh` starts the app on port 8124, walks the primary journey in Chromium, opens the
-evidence drawer, reaches the hand-off and runs axe on three screens; one serious violation fails it.
+evidence drawer, reaches the hand-off, finishes the first half again with the keyboard alone, repeats
+the journey at 390 px wide, and runs axe on three screens; one serious violation fails it.
 To point it at an app already running: `python3 tests/e2e/primary_journey.py --base http://127.0.0.1:8000`.
 
 `tests/e2e/vendor/axe.min.js` is axe-core 4.14.1, MPL-2.0, vendored so the accessibility
