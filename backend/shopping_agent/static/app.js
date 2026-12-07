@@ -140,7 +140,7 @@ function render() {
 
 /* --- 1. the request ---------------------------------------------------------------------- */
 
-const EXAMPLE = "A warm wool coat for women, size 10, under $400, delivered within 3 weeks";
+const EXAMPLE = `I need a black winter coat. I'm 5'3", usually size S/M, want something warm but not bulky, preferably wool, below the knee, under $200, and delivered to Washington, DC within one week.`;
 
 function viewComposer() {
   const panel = el("section", { class: "panel", "aria-labelledby": "composer-title" });
@@ -161,7 +161,7 @@ function viewComposer() {
       el("button", {
         class: "ghost", type: "button",
         onclick: () => { input.value = EXAMPLE; input.focus(); },
-      }, "Use the coat example"),
+      }, "Use the example from the brief"),
     ),
     el("p", { class: "small" },
       "Your shopping passport (sizes, brands you avoid) is used only with your consent. ",
@@ -625,7 +625,7 @@ function viewChoice() {
   );
   const card = el("article", { class: "card pick", "aria-labelledby": "pick-title" },
     el("h2", { id: "pick-title", text: choice.title }),
-    el("p", { class: "meta", text: `${choice.label} · score ${choice.score}` }),
+    el("p", { class: "meta", text: `${choice.label} · chosen for you` }),
     el("h3", { text: "Why it won" }),
     el("ul", { class: "reasons" }, ...(choice.reasons || []).map((text) => el("li", { text }))),
     el("h3", { text: "What you give up" }),

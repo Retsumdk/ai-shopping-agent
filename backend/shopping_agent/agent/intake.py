@@ -123,6 +123,14 @@ _SIZE_CUE = re.compile(
     re.IGNORECASE,
 )
 _SIZE_SYSTEM = re.compile(r"\b(US|UK|EU)\s*([0-9]{1,2}(?:[.,][0-9])?)\b", re.IGNORECASE)
+_SIZE_BAND = re.compile(
+    r"\b(?:size|sized|fit)\b\s*[:#]?\s*([0-9]{1,2}(?:[.,][0-9])?|[A-Za-z]{1,4})\s*(?:/|-|\u2013|or|to)\s*"
+    r"([0-9]{1,2}(?:[.,][0-9])?|[A-Za-z]{1,4})\b",
+    re.IGNORECASE,
+)
+_SIZE_HEDGE = re.compile(
+    r"\b(?:usually|normally|typically|generally|about|around|roughly|sometimes)\b", re.IGNORECASE
+)
 _COLOUR_CUE = re.compile(
     r"\b(?:in|colour|color|must be|needs? to be|has to be)\s+"
     r"([a-z][a-z /\-]{1,24}?)(?=[,.;]|$|\s+(?:under|below|that|which|with|from|for|and|no|not|size|before|by)\b)",
@@ -199,6 +207,8 @@ class StructuredBrief(BaseModel):
     category_candidates: tuple[str, ...] = ()
     budget: Budget = Field(default_factory=Budget)
     size: str | None = None
+    sizes: tuple[str, ...] = ()
+    size_flexible: bool = False
     colour: Colour | None = None
     include_brands: tuple[str, ...] = ()
     exclude_brands: tuple[str, ...] = ()
@@ -270,6 +280,41 @@ def _read_size(text: str, category: str | None) -> str | None:
     except SizeError:
         return None
     return parsed.label() if parsed else None
+
+
+def _parse_label(raw: str, scale: ScaleName) -> str | None:
+    try:
+        parsed = parse_size(raw.strip(), scale)
+    except SizeError:
+        return None
+    return parsed.label() if parsed else None
+
+
+def _read_sizes(text: str, category: str | None) -> tuple[str, ...]:
+    """Every size the request would accept: a band ("size S/M") is two, a single size is one."""
+    if category not in FIT_CATEGORIES:
+        return ()
+    scale = _scale_for(category)
+    band = _SIZE_BAND.search(text)
+    if band:
+        labels: list[str] = []
+        for raw in (band.group(1), band.group(2)):
+            label = _parse_label(raw, scale)
+            if label and label not in labels:
+                labels.append(label)
+        if len(labels) > 1:
+            return tuple(labels)
+    single = _read_size(text, category)
+    return (single,) if single else ()
+
+
+def _size_is_hedged(text: str) -> bool:
+    """Whether the size was a habit (a "usually size S/M") rather than a rule ("must be size 10")."""
+    cue = _SIZE_BAND.search(text) or _SIZE_SYSTEM.search(text) or _SIZE_CUE.search(text)
+    if cue is None:
+        return False
+    window = text[max(0, cue.start() - 40) : cue.start()]
+    return bool(_SIZE_HEDGE.search(window))
 
 
 def _read_colour(text: str) -> Colour | None:
@@ -556,7 +601,9 @@ def parse_brief(text: str, *, today: date | None = None) -> StructuredBrief:
     category = _read_category(raw)
     category_id = category.playbook.id if category.playbook is not None else None
     budget = _read_budget(raw)
-    size = _read_size(raw, category_id)
+    sizes = _read_sizes(raw, category_id)
+    size = sizes[0] if sizes else None
+    size_flexible = bool(sizes) and _size_is_hedged(raw)
     colour = _read_colour(raw)
     materials, unwanted_materials, required_materials = _read_material(raw)
     (
@@ -581,6 +628,14 @@ def parse_brief(text: str, *, today: date | None = None) -> StructuredBrief:
         assumptions.append(f"“{deadline_phrase}” read as {deadline.isoformat()} (the date the item is needed by)")
     if size and size.startswith("US ") and not _SIZE_SYSTEM.search(raw):
         assumptions.append(f"size “{size}” read in the US system, the beta region")
+    if len(sizes) > 1 and size_flexible:
+        listed = " or ".join(sizes)
+        assumptions.append(
+            f"“usually size {listed}” read as a preference for {listed}, not a hard filter: "
+            "a shop that states no size is still shown, with the gap said out loud"
+        )
+    elif len(sizes) > 1:
+        assumptions.append(f"size “{sizes[0]}/{sizes[1]}” read as either size, both accepted")
     if budget.maximum is not None and not budget.hard:
         assumptions.append("the stated amount is treated as a budget ceiling, not a target price")
 
@@ -654,6 +709,8 @@ def parse_brief(text: str, *, today: date | None = None) -> StructuredBrief:
         category_candidates=category.candidates,
         budget=budget,
         size=size,
+        sizes=sizes,
+        size_flexible=size_flexible,
         colour=colour,
         include_brands=include_brands,
         exclude_brands=brands,
@@ -704,7 +761,15 @@ def criteria_from_brief(brief: StructuredBrief) -> list[Criterion]:
             )
         )
     if brief.size:
-        criteria.append(Criterion(field="size", operator="eq", value=brief.size, priority=Priority.MANDATORY))
+        wanted = brief.sizes or (brief.size,)
+        criteria.append(
+            Criterion(
+                field="size",
+                operator="in" if len(wanted) > 1 else "eq",
+                value=tuple(wanted) if len(wanted) > 1 else wanted[0],
+                priority=Priority.PREFERRED if brief.size_flexible else Priority.MANDATORY,
+            )
+        )
     if brief.colour:
         criteria.append(
             Criterion(field="colour", operator="eq", value=brief.colour.name, priority=Priority.PREFERRED)

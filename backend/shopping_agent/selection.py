@@ -302,27 +302,51 @@ def _size(criterion: Criterion, facts: Mapping[str, object], category: str | Non
     stated = facts.get("size")
     if stated is None or not str(stated).strip():
         return Assessment(Outcome.UNKNOWN, "the listing states no size")
+    if criterion.operator not in {"eq", "in"}:
+        return Assessment(Outcome.UNKNOWN, f"operator {criterion.operator!r} is not read for a size")
     scale = _scale(category)
     try:
         left = parse_size(str(stated), scale)
-        right = parse_size(str(criterion.value), scale)
     except SizeError as exc:
         return Assessment(Outcome.UNKNOWN, f"size could not be read: {exc}")
-    if left is None or right is None:
-        return Assessment(Outcome.UNKNOWN, f"size {stated!r} or {criterion.value!r} is unreadable")
-    if criterion.operator not in {"eq", "in"}:
-        return Assessment(Outcome.UNKNOWN, f"operator {criterion.operator!r} is not read for a size")
-    if left.is_alpha != right.is_alpha:
+    if left is None:
+        return Assessment(Outcome.UNKNOWN, f"size {stated!r} is unreadable")
+    wanted = _wanted_sizes(criterion.value)
+    other_scale = False
+    for raw in wanted:
+        try:
+            right = parse_size(str(raw), scale)
+        except SizeError as exc:
+            return Assessment(Outcome.UNKNOWN, f"size could not be read: {exc}")
+        if right is None:
+            return Assessment(Outcome.UNKNOWN, f"size {raw!r} is unreadable")
+        if left.is_alpha != right.is_alpha:
+            other_scale = True
+            continue
+        try:
+            match = equivalent_sizes(left, right)
+        except NoEquivalent as exc:
+            return Assessment(Outcome.UNKNOWN, f"the size charts disagree: {exc}")
+        if match:
+            return Assessment(Outcome.PASS, f"size {stated} matches {raw}")
+    if other_scale:
         return Assessment(
             Outcome.UNKNOWN,
-            f"size {stated!r} and {criterion.value!r} are written on different scales; a size chart "
+            f"size {stated!r} and {_size_words(wanted)} are written on different scales; a size chart "
             "is needed before they can be called the same or different",
         )
-    try:
-        match = equivalent_sizes(left, right)
-    except NoEquivalent as exc:
-        return Assessment(Outcome.UNKNOWN, f"the size charts disagree: {exc}")
-    return _verdict(match, f"size {stated} matches", f"size {stated} is not {criterion.value}")
+    return Assessment(Outcome.FAIL, f"size {stated} is not {_size_words(wanted)}")
+
+
+def _wanted_sizes(value: object) -> tuple[object, ...]:
+    """The sizes a rule accepts: one written value, or every member of a stated band."""
+    if isinstance(value, tuple | list | set | frozenset):
+        return tuple(value)
+    return (value,)
+
+
+def _size_words(wanted: tuple[object, ...]) -> str:
+    return " or ".join(str(item) for item in wanted)
 
 
 def _scale(category: str | None) -> ScaleName:

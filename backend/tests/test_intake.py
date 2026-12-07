@@ -136,3 +136,42 @@ def test_an_explicit_system_is_not_an_assumption_but_a_bare_number_is() -> None:
 
 def test_zero_criteria_come_from_a_brief_with_no_facts() -> None:
     assert criteria_from_brief(parse_brief("", today=TODAY)) == []
+
+
+THE_BRIEF_EXAMPLE = (
+    "I need a black winter coat. I'm 5'3\", usually size S/M, want something warm but not bulky, "
+    "preferably wool, below the knee, under $200, and delivered to Washington, DC within one week."
+)
+
+
+def test_the_briefs_own_example_reads_size_as_a_hedged_range_not_a_hard_rule() -> None:
+    brief = parse_brief(THE_BRIEF_EXAMPLE, today=TODAY)
+
+    assert brief.sizes == ("S", "M")
+    assert brief.size == "S"
+    assert brief.size_flexible is True
+    assert any("preference" in line and "S or M" in line for line in brief.assumptions)
+    size_rule = _field(criteria_from_brief(brief), "size")[0]
+    assert size_rule.operator == "in"
+    assert size_rule.value == ("S", "M")
+    assert size_rule.priority is Priority.PREFERRED
+
+
+def test_a_size_band_without_a_hedge_stays_a_rule_that_either_size_satisfies() -> None:
+    brief = parse_brief("A wool coat, size S/M, under $200.", today=TODAY)
+
+    assert brief.sizes == ("S", "M")
+    assert brief.size_flexible is False
+    size_rule = _field(criteria_from_brief(brief), "size")[0]
+    assert size_rule.operator == "in"
+    assert size_rule.priority is Priority.MANDATORY
+
+
+def test_a_stated_size_instruction_is_not_softened_into_a_preference() -> None:
+    brief = parse_brief("A coat, must be size 10, under $300.", today=TODAY)
+
+    assert brief.size_flexible is False
+    size_rule = _field(criteria_from_brief(brief), "size")[0]
+    assert size_rule.operator == "eq"
+    assert size_rule.value == "US 10"
+    assert size_rule.priority is Priority.MANDATORY

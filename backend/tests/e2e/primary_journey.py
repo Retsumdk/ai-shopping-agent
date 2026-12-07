@@ -19,7 +19,10 @@ from pathlib import Path
 from playwright.sync_api import Page, sync_playwright
 
 AXE = Path(__file__).resolve().parent / "vendor" / "axe.min.js"
-REQUEST = "A warm wool coat for women, size 10, under $400, delivered within 3 weeks"
+REQUEST = (
+    "I need a black winter coat. I'm 5'3\", usually size S/M, want something warm but not bulky, "
+    "preferably wool, below the knee, under $200, and delivered to Washington, DC within one week."
+)
 
 
 def axe(page: Page, screen: str) -> list[str]:

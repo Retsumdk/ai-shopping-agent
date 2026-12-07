@@ -217,3 +217,30 @@ def test_a_material_refine_keeps_the_read_shops_and_only_reruns_the_later_stages
     rules = body["mission"]["criteria"]
     assert any(rule["field"] == "material" and "cashmere" in rule["rule"].lower() for rule in rules)
     assert results["requirement_version"] == body["requirement_version"]
+
+
+BRIEF_EXAMPLE = (
+    "I need a black winter coat. I'm 5'3\", usually size S/M, want something warm but not bulky, "
+    "preferably wool, below the knee, under $200, and delivered to Washington, DC within one week."
+)
+
+
+def test_the_briefs_own_example_reaches_a_recommendation_without_raw_scores() -> None:
+    with client() as app:
+        mission = app.post("/api/v1/missions", json={"text": BRIEF_EXAMPLE}).json()
+        mission_id = mission["mission_id"]
+        assert app.post(f"/api/v1/missions/{mission_id}/answers", json={"answers": []}).status_code == 200
+        assert app.post(f"/api/v1/missions/{mission_id}/research").status_code == 200
+        results = app.get(f"/api/v1/missions/{mission_id}/results").json()
+        chosen = app.post(f"/api/v1/missions/{mission_id}/actions", json={"type": "choose"})
+
+    assert chosen.status_code == 200, chosen.text
+    body = chosen.json()
+    assert results["compliant"] >= 1, "the brief's own example leaves at least one option compliant"
+    assert body["choice"] is not None, "Choose for me answers with a pick, not a dead end"
+    pick = body["choice"]
+    assert pick["reasons"] and pick["trade_off"] and pick["uncertainty"]
+    narration = " ".join([*pick["reasons"], pick["trade_off"], pick["uncertainty"], pick["sentence"]])
+    assert "config digest" not in narration
+    assert "score 0." not in narration
+    assert "uncertainty penalty" not in narration

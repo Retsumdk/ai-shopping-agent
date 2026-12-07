@@ -99,22 +99,19 @@ def choose(
     label = _label(titles.get(best.record_id), best.record_id)
 
     reasons: list[str] = []
-    for name, contribution in _top_contributors(best):
-        reasons.append(
-            f"{FACTOR_LABELS.get(name, name).capitalize()} is the {contribution:.2f} "
-            f"contribution to the score"
-        )
+    for name, _contribution in _top_contributors(best):
+        reasons.append(f"{FACTOR_LABELS.get(name, name).capitalize()} is the strongest part of why it came first")
     if best.evidence_confidence >= 0.8:
-        reasons.append("Most of the facts behind it were read, not inferred")
+        reasons.append("Most of the facts behind it were read from the listing, not inferred")
     elif best.evidence_confidence < 0.5:
-        reasons.append("Only part of its picture could be verified, and the score says so")
+        reasons.append("Only part of its picture could be verified, and it is marked down for the rest")
     if best.missing:
         reasons.append(
             "It is still ranked without " + ", ".join(FACTOR_LABELS.get(name, name) for name in best.missing)
         )
     if len(reasons) < MIN_REASONS:
-        reasons.append(f"It scored {best.score:.2f} against a field of {len(ranked)}")
-        reasons.append(f"Its config digest is {best.config_digest}")
+        reasons.append(f"It came out ahead of the other {len(ranked) - 1} option(s) on the balance you asked for")
+        reasons.append("No single factor decided it; the reasons are spread across several")
     reasons = reasons[:MAX_REASONS]
 
     alternatives: list[Alternative] = []
@@ -126,13 +123,9 @@ def choose(
             if contribution > mine + 1e-9 and better:
                 lost = (name, contribution)
         if lost is None:
-            why = f"it scored {rival.score:.2f} against {best.score:.2f} with no single factor in its favour"
+            why = "no single factor put it ahead, and it came out behind overall"
         else:
-            gap = lost[1] - best.contributions.get(lost[0], 0.0)
-            why = (
-                f"it is stronger on {FACTOR_LABELS.get(lost[0], lost[0])} "
-                f"({gap:+.2f}) but weaker overall ({rival.score:.2f} against {best.score:.2f})"
-            )
+            why = f"it is stronger on {FACTOR_LABELS.get(lost[0], lost[0])} but weaker on the balance overall"
         alternatives.append(Alternative(rival.record_id, rival.score, why))
 
     trade_off = _trade_off(best, ranked[1] if len(ranked) > 1 else None, len(ranked) - 1)
@@ -164,15 +157,15 @@ def _trade_off(best: Score, runner_up: Score | None, compared: int) -> str:
             f"so only {compared} other option(s) were compared."
         )
     gains.sort(key=lambda row: (-row[1], row[0]))
-    name, gap = gains[0]
+    name, _gap = gains[0]
     if best.missing:
         missing = ", ".join(FACTOR_LABELS.get(item, item) for item in best.missing)
         return (
-            f"It gives up {gap:.2f} of {FACTOR_LABELS.get(name, name)} to the runner-up, "
+            f"The runner-up is stronger on {FACTOR_LABELS.get(name, name)}, "
             f"and {missing} could not be read at all."
         )
     return (
-        f"It gives up {gap:.2f} of {FACTOR_LABELS.get(name, name)} to the runner-up - "
+        f"The runner-up is stronger on {FACTOR_LABELS.get(name, name)} - "
         "a real compromise, stated rather than buried."
     )
 
@@ -181,11 +174,11 @@ def _uncertainty(best: Score) -> str:
     unread = 1.0 - best.evidence_confidence
     if unread <= 0.1 and not best.missing:
         return "Its evidence is nearly complete; the remaining risk is what no listing states."
-    parts = [f"{unread * 100:.0f}% of its evidence is unread"]
+    parts = [f"about {unread * 100:.0f}% of its picture is unread"]
     if best.missing:
         parts.append("no data for " + ", ".join(FACTOR_LABELS.get(item, item) for item in best.missing))
     if best.uncertainty_penalty > 0:
-        parts.append(f"an uncertainty penalty of {best.uncertainty_penalty:.2f} is already applied")
+        parts.append("it is already marked down for what is missing")
     return "Uncertainty: " + "; ".join(parts) + "."
 
 

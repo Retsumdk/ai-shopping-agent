@@ -298,3 +298,26 @@ def test_describe_reads_a_rule_the_way_the_client_would_say_it() -> None:
 def test_a_price_operator_is_applied_not_ignored(operator: str) -> None:
     verdict = assess(rule("price", operator, Decimal("289.00"), unit="USD"), facts())
     assert verdict.outcome is Outcome.PASS
+
+
+def test_a_size_range_accepts_any_size_it_names() -> None:
+    verdict = assess(
+        rule("size", "in", ("S", "M"), priority=Priority.PREFERRED), facts(size="M"), category="coat"
+    )
+    assert verdict.outcome is Outcome.PASS
+    assert "M" in verdict.reason
+
+
+def test_a_size_outside_the_range_fails_and_names_the_range() -> None:
+    verdict = assess(
+        rule("size", "in", ("S", "M"), priority=Priority.MANDATORY), facts(size="L"), category="coat"
+    )
+    assert verdict.outcome is Outcome.FAIL
+    assert "S or M" in verdict.reason
+
+
+def test_a_size_range_against_an_unstated_size_is_unknown_not_a_fail() -> None:
+    verdict = assess(
+        rule("size", "in", ("S", "M"), priority=Priority.PREFERRED), facts(size=None), category="coat"
+    )
+    assert verdict.outcome is Outcome.UNKNOWN
