@@ -131,6 +131,10 @@ _SIZE_BAND = re.compile(
 _SIZE_HEDGE = re.compile(
     r"\b(?:usually|normally|typically|generally|about|around|roughly|sometimes)\b", re.IGNORECASE
 )
+_DEADLINE_HEDGE = re.compile(
+    r"\b(?:ideally|if possible|hopefully|prefer(?:ably)?|would (?:like|love)|flexible|at a push|sometime)\b",
+    re.IGNORECASE,
+)
 _COLOUR_CUE = re.compile(
     r"\b(?:in|colour|color|must be|needs? to be|has to be)\s+"
     r"([a-z][a-z /\-]{1,24}?)(?=[,.;]|$|\s+(?:under|below|that|which|with|from|for|and|no|not|size|before|by)\b)",
@@ -224,6 +228,7 @@ class StructuredBrief(BaseModel):
     use_cases: tuple[str, ...] = ()
     deadline: date | None = None
     deadline_phrase: str | None = None
+    deadline_flexible: bool = False
     priorities: tuple[str, ...] = ()
     sources: tuple[str, ...] = ()
     gaps: tuple[Gap, ...] = ()
@@ -315,6 +320,17 @@ def _size_is_hedged(text: str) -> bool:
         return False
     window = text[max(0, cue.start() - 40) : cue.start()]
     return bool(_SIZE_HEDGE.search(window))
+
+
+def _deadline_is_hedged(text: str, phrase: str) -> bool:
+    """Whether the date was a wish ("ideally by Friday") rather than the day the item is needed.
+
+    Same rule as the budget and the size: the phrase decides, not the rest of the sentence. A stated
+    deadline is a rule the shops are held to; a hedged one is a preference that removes nothing.
+    """
+    at = text.casefold().find(phrase.casefold())
+    window = text[max(0, at - 40) : at] if at >= 0 else text
+    return bool(_DEADLINE_HEDGE.search(window))
 
 
 def _read_colour(text: str) -> Colour | None:
@@ -619,13 +635,21 @@ def parse_brief(text: str, *, today: date | None = None) -> StructuredBrief:
     attributes = tuple(a for a in _read_attributes(raw) if a not in excluded_attributes)
     hard_attributes = tuple(a for a in _read_hard_attributes(raw) if a in attributes)
     deadline, deadline_phrase = _read_deadline(raw, today or date.today())
+    deadline_flexible = bool(deadline_phrase) and _deadline_is_hedged(raw, deadline_phrase or "")
     condition = _read_condition(raw)
     use_cases = _read_use_cases(raw)
     priorities = _read_priorities(raw)
 
     assumptions: list[str] = []
     if deadline_phrase and deadline is not None:
-        assumptions.append(f"“{deadline_phrase}” read as {deadline.isoformat()} (the date the item is needed by)")
+        weight = (
+            "a preference, because the words hedge it"
+            if deadline_flexible
+            else "a rule the shops are held to, because the words state it"
+        )
+        assumptions.append(
+            f"“{deadline_phrase}” read as {deadline.isoformat()} (the date the item is needed by), {weight}"
+        )
     if size and size.startswith("US ") and not _SIZE_SYSTEM.search(raw):
         assumptions.append(f"size “{size}” read in the US system, the beta region")
     if len(sizes) > 1 and size_flexible:
@@ -726,6 +750,7 @@ def parse_brief(text: str, *, today: date | None = None) -> StructuredBrief:
         use_cases=use_cases,
         deadline=deadline,
         deadline_phrase=deadline_phrase,
+        deadline_flexible=deadline_flexible,
         priorities=priorities,
         gaps=tuple(gaps),
         assumptions=tuple(assumptions),
@@ -806,9 +831,7 @@ def criteria_from_brief(brief: StructuredBrief) -> list[Criterion]:
                 operator="lte",
                 value=brief.deadline.isoformat(),
                 unit="date",
-                priority=Priority.MANDATORY
-                if brief.deadline_phrase and _HARD.search(brief.text)
-                else Priority.PREFERRED,
+                priority=Priority.PREFERRED if brief.deadline_flexible else Priority.MANDATORY,
             )
         )
     for use_case in brief.use_cases:

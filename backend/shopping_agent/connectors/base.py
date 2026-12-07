@@ -214,6 +214,10 @@ class OfferRecord(BaseModel):
 
     ``delivery_cost`` and ``list_price`` are optional because plenty of feeds omit them; the
     missing-data policy lives in ranking, not here.
+
+    ``delivery_days`` is a lead time the shop itself stated, in whole days ("arrives in 3"). It stays
+    a duration here on purpose: the calendar date it implies depends on the day the reader asks, so
+    it is derived where the deadline is compared, and a source that states nothing stays ``None``.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -234,6 +238,7 @@ class OfferRecord(BaseModel):
     list_price: Money | None = None
     availability: Availability = "unknown"
     delivery_cost: Money | None = None
+    delivery_days: int | None = Field(default=None, ge=0, le=120)
     returns: str | None = None
     image_url: str | None = None
     chart_image_url: str | None = None

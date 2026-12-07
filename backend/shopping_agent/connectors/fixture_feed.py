@@ -32,7 +32,7 @@ from .base import (
     RightsProfile,
     SchemaDrift,
 )
-from .fixture_common import FixtureSource
+from .fixture_common import FixtureSource, lead_days
 
 _CAPTURE = "feed/coats.json"
 
@@ -158,6 +158,7 @@ class FeedConnector(FixtureSource):
             list_price=_money(item.get("list_price"), "list_price"),
             availability=_availability(availability),
             delivery_cost=_money(item.get("delivery_cost"), "delivery_cost"),
+            delivery_days=lead_days(item.get("delivery_days")),
             returns=item.get("returns"),
             image_url=item.get("image_url"),
             raw={"row": item.get("record_id")},

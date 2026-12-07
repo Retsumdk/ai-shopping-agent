@@ -122,6 +122,7 @@ class PageConnector(FixtureSource):
                     brand=_brand(product.get("brand")),
                     category=capture.get("category"),
                     availability="in_stock" if offers.get("availability") == _IN_STOCK else "unknown",
+                    delivery_days=_transit_days(offers.get("shippingDetails")),
                     raw={"listing": capture["listing"], "position": position},
                 )
             )
@@ -163,6 +164,7 @@ class PageConnector(FixtureSource):
                     else None
                 ),
                 "delivery_cost": str(rate.get("value")) if isinstance(rate, dict) and "value" in rate else None,
+                "delivery_days": str(days) if (days := _transit_days(shipping)) is not None else None,
             },
             extractor={"type": "json-ld", "version": "page-2026.1"},
         )
@@ -227,6 +229,32 @@ def _brand(value: object) -> str | None:
         name = value.get("name")
         return str(name) if name else None
     return str(value) if value else None
+
+
+def _transit_days(shipping: object) -> int | None:
+    """The transit window the page itself states, in whole days, read at its latest promise.
+
+    ``deliveryTime.transitTime`` is a range ("2-4 days"). A deadline is judged against the last day
+    the shop names, because that is the day it has promised. A window in another unit, or no window
+    at all, states nothing this engine can count: ``None``, never a guess.
+    """
+    if not isinstance(shipping, dict):
+        return None
+    timing = shipping.get("deliveryTime")
+    transit = timing.get("transitTime") if isinstance(timing, dict) else None
+    if not isinstance(transit, dict) or str(transit.get("unitCode", "")).upper() != "DAY":
+        return None
+    for key in ("maxValue", "minValue"):
+        raw = transit.get(key)
+        if isinstance(raw, bool) or not isinstance(raw, int | float | str):
+            continue
+        try:
+            value = int(float(str(raw)))
+        except ValueError:
+            continue
+        if 0 <= value <= 120:
+            return value
+    return None
 
 
 def _chart_image(html: str) -> str | None:

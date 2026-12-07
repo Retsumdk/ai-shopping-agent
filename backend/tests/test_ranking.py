@@ -245,6 +245,50 @@ def test_a_missing_delivery_date_cannot_confirm_a_deadline(config: RankingConfig
     assert verdict.outcome is ItemOutcome.UNVERIFIED
 
 
+def test_a_stated_deadline_rules_out_a_parcel_that_arrives_after_it(config: RankingConfig) -> None:
+    rules = [criterion("delivery_date", "lte", "2026-12-14")]
+    verdict = evaluate(
+        facts(delivery_date="2026-12-21", delivery_days=14, delivery_confidence=0.85),
+        rules,
+        config=config,
+    )
+
+    assert verdict.outcome is ItemOutcome.NON_COMPLIANT
+    assert verdict.blocking_gate == int(Gate.DEADLINE)
+    row = next(item for item in verdict.criteria if item.field == "delivery_date")
+    assert "in 14 days" in row.reason, "the reader is told the shop's own lead time, not only a date"
+
+
+def test_a_met_deadline_says_how_it_arrived_rather_than_that_none_was_set(
+    config: RankingConfig,
+) -> None:
+    rules = [criterion("delivery_date", "lte", "2026-12-14")]
+    verdict = evaluate(
+        facts(delivery_date="2026-12-10", delivery_days=3, delivery_confidence=0.85),
+        rules,
+        config=config,
+    )
+
+    assert verdict.outcome is ItemOutcome.COMPLIANT
+    gate = verdict.gate(Gate.DEADLINE)
+    assert gate.reasons and "no deadline was set" not in " ".join(gate.reasons)
+    assert "in 3 days" in gate.reasons[0]
+
+def test_a_met_deadline_says_how_the_parcel_arrives(config: RankingConfig) -> None:
+    """A satisfied deadline reports the arrival; it never reads as if no deadline was given."""
+    rules = [criterion("delivery_date", "lte", "2026-12-14")]
+    verdict = evaluate(
+        facts(delivery_date="2026-12-11", delivery_days=4, delivery_confidence=0.85),
+        rules,
+        config=config,
+    )
+
+    assert verdict.compliant
+    gate = next(item for item in verdict.gates if item.gate is Gate.DEADLINE)
+    assert "in 4 days" in " ".join(gate.reasons)
+    assert "no deadline was set" not in " ".join(gate.reasons)
+
+
 # --- delivered cost in the budget gate -------------------------------------------------------
 
 

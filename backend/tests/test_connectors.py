@@ -26,6 +26,7 @@ from shopping_agent.connectors.base import (
 )
 from shopping_agent.connectors.certify import certify, certify_all
 from shopping_agent.connectors.fixture_api import ApiConnector
+from shopping_agent.connectors.fixture_common import lead_days
 from shopping_agent.connectors.fixture_feed import FeedConnector
 from shopping_agent.connectors.fixture_page import PageConnector
 from shopping_agent.connectors.live_stub import LiveStubConnector
@@ -176,11 +177,33 @@ def test_api_normalises_its_own_shape_into_the_contract() -> None:
     assert record.delivery_cost is not None
 
 
+def test_a_lead_time_is_whole_days_or_a_drift_error() -> None:
+    assert lead_days("3") == 3
+    assert lead_days(4) == 4
+    assert lead_days(None) is None
+    for bad in ("2-4 days", "soon", 2.5, True, -1, 400):
+        with pytest.raises(SchemaDrift):
+            lead_days(bad)
+
+
+def test_every_fixture_source_states_when_the_parcel_arrives() -> None:
+    feed = {r.record_id: r.delivery_days for r in FeedConnector(clock=FakeClock()).search(QUERY).records}
+    api = {r.record_id: r.delivery_days for r in ApiConnector(clock=FakeClock()).search(QUERY).records}
+    page = {r.record_id: r.delivery_days for r in PageConnector(clock=FakeClock()).search(QUERY).records}
+
+    assert feed["fd-0001"] == 4
+    assert api["ap-9002"] == 3
+    assert page["p-3001"] == 4, "a page's transit window is read at the last day it promises"
+    assert page["p-3005"] is None, "a card that states no shipping window states nothing"
+    assert not FeedConnector().manifest.supports("delivery_days"), (
+        "a lead time is derived, so the connector contract is not widened by it"
+    )
+
+
 def test_api_prices_are_money_with_a_currency_code() -> None:
     for record in ApiConnector(clock=FakeClock()).search(QUERY).records:
         assert record.price.currency == "USD"
         assert record.price.amount == record.price.amount.quantize(Decimal("0.01"))
-
 
 def test_page_listing_returns_one_record_per_card_including_the_duplicate_pair() -> None:
     page = PageConnector(clock=FakeClock())

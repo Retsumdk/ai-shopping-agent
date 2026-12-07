@@ -32,7 +32,7 @@ from .base import (
     RightsProfile,
     SchemaDrift,
 )
-from .fixture_common import FixtureSource
+from .fixture_common import FixtureSource, lead_days
 
 _CAPTURE = "api/offers.json"
 _STOCK: dict[str, Availability] = {
@@ -162,6 +162,7 @@ class ApiConnector(FixtureSource):
                 if isinstance(shipping, dict) and "cost" in shipping
                 else None
             ),
+            delivery_days=lead_days(shipping.get("days") if isinstance(shipping, dict) else None),
             raw={"api_id": item.get("id")},
         )
 

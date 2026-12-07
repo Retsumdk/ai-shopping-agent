@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from ..connectors.base import OfferRecord
@@ -78,12 +78,25 @@ class FilterResult:
         return tuple(flag.field for flag in self.unknown if flag.record_id == record_id)
 
 
-def facts_of(record: OfferRecord) -> dict[str, object]:
+#: How firmly a shop's stated lead time answers a deadline. A published delivery window is a stated
+#: estimate rather than a promise - above the gate's 0.60 confidence floor, short of certainty.
+_DELIVERY_CONFIDENCE = 0.85
+
+
+def facts_of(record: OfferRecord, *, on: date | None = None) -> dict[str, object]:
     """The fact set one listing states, in the vocabulary :func:`selection.assess` reads.
 
     Nothing is inferred here: a field the source left blank stays ``None`` and becomes ``UNKNOWN``
     at the criterion, which is the difference between "no wool" and "no composition stated".
+
+    The one piece of arithmetic is the delivery date. A shop that states a lead time ("arrives in
+    three days") has stated when the parcel would reach the reader, counted from the day the reader
+    asks - so the date is derived here with the duration it came from carried beside it, and a source
+    that states neither a date nor a lead time keeps ``None``, which is still ``UNKNOWN``.
     """
+    moment = on or date.today()
+    stated_days = record.delivery_days
+    arrives = (moment + timedelta(days=stated_days)).isoformat() if stated_days is not None else None
     return {
         "record_id": record.record_id,
         "source_id": record.source_id,
@@ -102,7 +115,9 @@ def facts_of(record: OfferRecord) -> dict[str, object]:
         "image": record.image_url,
         "chart_image": record.chart_image_url,
         "condition": None,
-        "delivery_date": None,
+        "delivery_days": stated_days,
+        "delivery_date": arrives,
+        "delivery_confidence": _DELIVERY_CONFIDENCE if arrives else None,
     }
 
 
@@ -143,7 +158,7 @@ def prefilter(
     unknown: list[Flag] = []
     weakened: list[Flag] = []
     for record in ordered:
-        facts = facts_of(record)
+        facts = facts_of(record, on=today)
         if drop_out_of_stock and record.availability == _OUT_OF_STOCK:
             rejected.append(
                 Rejection(

@@ -376,6 +376,15 @@ def _delivered_check(
     return Compliance.UNKNOWN, "the delivered total is not a readable amount"
 
 
+def _arrival(facts: Mapping[str, object], arrived: date) -> str:
+    """How the arrival is said: the shop's own lead time when it gave one, else the date it implies."""
+    days = facts.get("delivery_days")
+    if isinstance(days, int) and not isinstance(days, bool):
+        unit = "day" if days == 1 else "days"
+        return f"in {days} {unit} ({arrived.isoformat()})"
+    return arrived.isoformat()
+
+
 def _deadline(
     facts: Mapping[str, object],
     criteria: Sequence[Criterion],
@@ -399,16 +408,16 @@ def _deadline(
             reason = f"no delivery date is stated, so {wanted.isoformat()} cannot be confirmed"
         elif arrived > wanted:
             compliance = Compliance.FAIL
-            reason = f"arrives {arrived.isoformat()}, after the {wanted.isoformat()} deadline"
+            reason = f"arrives {_arrival(facts, arrived)}, after the {wanted.isoformat()} deadline"
         elif confidence is not None and confidence < config.deadline_confidence:
             compliance = Compliance.UNKNOWN
             reason = (
-                f"arrives {arrived.isoformat()} on an estimate at {confidence:.2f} confidence, "
+                f"arrives {_arrival(facts, arrived)} on an estimate at {confidence:.2f} confidence, "
                 f"below the {config.deadline_confidence:.2f} the deadline requires"
             )
         else:
             compliance = Compliance.PASS
-            reason = f"arrives {arrived.isoformat()}, within {wanted.isoformat()}"
+            reason = f"arrives {_arrival(facts, arrived)}, within {wanted.isoformat()}"
         blocking = criterion.priority is Priority.MANDATORY and compliance is not Compliance.PASS
         verdicts.append(CriterionVerdict(criterion, Gate.DEADLINE, compliance, reason, blocking))
         if compliance is Compliance.FAIL:
@@ -419,6 +428,8 @@ def _deadline(
             if criterion.priority is Priority.MANDATORY:
                 status = Compliance.UNKNOWN
             reasons.append(reason)
+    if not reasons:
+        reasons.extend(row.reason for row in verdicts)
     if not reasons:
         reasons.append("no deadline was set")
     return GateResult(Gate.DEADLINE, status, tuple(reasons)), verdicts

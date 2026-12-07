@@ -27,6 +27,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 4,
    "returns": "30 days free",
    "image_url": "https://cdn.fixture-feed.example/fd-0001.jpg"
   },
@@ -53,6 +54,7 @@
     "amount": "9.95",
     "currency": "USD"
    },
+   "delivery_days": 3,
    "returns": "30 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0002.jpg"
   },
@@ -82,6 +84,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 6,
    "returns": "14 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0003.jpg"
   },
@@ -111,6 +114,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 6,
    "returns": "14 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0003.jpg"
   },
@@ -134,6 +138,7 @@
    "list_price": null,
    "availability": "out_of_stock",
    "delivery_cost": null,
+   "delivery_days": 5,
    "returns": "final sale",
    "image_url": "https://cdn.fixture-feed.example/fd-0004.jpg"
   },
@@ -163,6 +168,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 10,
    "returns": null,
    "image_url": "https://cdn.fixture-feed.example/fd-0005.jpg"
   },
@@ -192,6 +198,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 2,
    "returns": "30 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0101.jpg"
   },
@@ -218,6 +225,7 @@
     "amount": "5.50",
     "currency": "USD"
    },
+   "delivery_days": 2,
    "returns": "30 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0102.jpg"
   },
@@ -244,6 +252,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 9,
    "returns": null,
    "image_url": "https://cdn.fixture-feed.example/fd-0103.jpg"
   },
@@ -273,6 +282,7 @@
     "amount": "0.00",
     "currency": "USD"
    },
+   "delivery_days": 3,
    "returns": "30 days free",
    "image_url": "https://cdn.fixture-feed.example/fd-0201.jpg"
   },
@@ -299,6 +309,7 @@
     "amount": "9.95",
     "currency": "USD"
    },
+   "delivery_days": 4,
    "returns": "30 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0202.jpg"
   },
@@ -322,6 +333,7 @@
    "list_price": null,
    "availability": "preorder",
    "delivery_cost": null,
+   "delivery_days": 4,
    "returns": "30 days",
    "image_url": "https://cdn.fixture-feed.example/fd-0203.jpg"
   },

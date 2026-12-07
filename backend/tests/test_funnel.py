@@ -12,7 +12,7 @@ answers 503 once); stubs are used where the test is about a rule the fixtures do
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -595,3 +595,23 @@ def test_mapping_of_kept_by_source_matches_the_filter_result() -> None:
     counts: Mapping[str, int] = run.filtered.kept_by_source
     assert sum(counts.values()) == len(run.filtered.kept)
     assert set(counts) <= {source.source_id for source in run.sources}
+
+
+def test_a_stated_lead_time_becomes_the_arrival_it_implies() -> None:
+    record = next(r for r in FeedConnector().search(QUERY).records if r.record_id == "fd-0001")
+
+    facts = facts_of(record, on=date(2026, 12, 7))
+
+    assert facts["delivery_days"] == 4
+    assert facts["delivery_date"] == "2026-12-11"
+    assert facts["delivery_confidence"] == pytest.approx(0.85)
+
+
+def test_a_listing_that_states_no_lead_time_states_no_arrival() -> None:
+    record = next(r for r in PageConnector().search(QUERY).records if r.record_id == "p-3005")
+
+    facts = facts_of(record, on=date(2026, 12, 7))
+
+    assert facts["delivery_days"] is None
+    assert facts["delivery_date"] is None
+    assert facts["delivery_confidence"] is None

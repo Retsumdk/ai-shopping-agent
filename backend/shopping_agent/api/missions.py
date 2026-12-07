@@ -468,7 +468,7 @@ class MissionService:
         prices = _price_factors(picked)
         evaluated: list[Evaluated] = []
         for record in picked:
-            facts = facts_of(record)
+            facts = facts_of(record, on=moment.date())
             facts["identity_confidence"] = 1.0 if record.gtin or record.mpn else 0.75
             cost = from_offer(record, config=self._config, destination=None)
             verdict = evaluate(

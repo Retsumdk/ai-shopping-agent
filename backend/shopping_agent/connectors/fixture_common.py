@@ -80,4 +80,19 @@ class FixtureSource:
             raise SchemaDrift(f"fixture capture missing: {relative}") from exc
 
 
-__all__ = ["FIXTURE_ROOT", "FixtureSource"]
+def lead_days(payload: Any, field: str = "delivery_days") -> int | None:
+    """A lead time the source stated, in whole days — or a drift error, never a rounded guess."""
+    if payload is None:
+        return None
+    if isinstance(payload, bool) or not isinstance(payload, int | str):
+        raise SchemaDrift(f"{field} is not a whole number of days: {payload!r}")
+    try:
+        value = int(str(payload).strip())
+    except ValueError as exc:
+        raise SchemaDrift(f"{field} is not a whole number of days: {payload!r}") from exc
+    if value < 0 or value > 120:
+        raise SchemaDrift(f"{field} is outside 0..120 days: {value}")
+    return value
+
+
+__all__ = ["FIXTURE_ROOT", "FixtureSource", "lead_days"]

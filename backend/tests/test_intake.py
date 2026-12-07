@@ -99,6 +99,18 @@ def test_a_deadline_phrase_becomes_a_date_the_mission_can_gate_on() -> None:
     assert delivery.operator == "lte"
     assert delivery.value == "2026-12-07"
 
+def test_a_stated_deadline_is_a_rule_and_a_hedged_one_is_a_wish() -> None:
+    stated = parse_brief("A warm winter coat under $400, delivered within one week.", today=TODAY)
+    hedged = parse_brief("A warm winter coat under $400, ideally within one week.", today=TODAY)
+
+    assert stated.deadline_flexible is False
+    assert hedged.deadline_flexible is True
+    assert stated.deadline == hedged.deadline, "the date is the same; only its weight differs"
+    assert _field(criteria_from_brief(stated), "delivery_date")[0].priority is Priority.MANDATORY
+    assert _field(criteria_from_brief(hedged), "delivery_date")[0].priority is Priority.PREFERRED
+    assert any("a rule the shops are held to" in line for line in stated.assumptions)
+    assert any("a preference" in line and "hedge" in line for line in hedged.assumptions)
+
 
 def test_warmth_and_a_hard_attribute_are_both_kept_with_the_right_priority() -> None:
     brief = parse_brief("A waterproof coat under $400, must be machine washable.", today=TODAY)

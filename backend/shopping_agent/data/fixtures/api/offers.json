@@ -22,7 +22,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "0.00",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 10
    }
   },
   {
@@ -44,7 +45,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "9.95",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 3
    }
   },
   {
@@ -64,7 +66,9 @@
     "currency": "USD"
    },
    "stock_status": "IN_STOCK",
-   "shipping": null
+   "shipping": {
+    "days": 7
+   }
   },
   {
    "id": "ap-9004",
@@ -85,7 +89,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "0.00",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 4
    }
   },
   {
@@ -107,7 +112,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "0.00",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 2
    }
   },
   {
@@ -129,7 +135,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "0.00",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 9
    }
   },
   {
@@ -149,7 +156,9 @@
     "currency": "USD"
    },
    "stock_status": "OUT_OF_STOCK",
-   "shipping": null
+   "shipping": {
+    "days": 2
+   }
   },
   {
    "id": "ap-9201",
@@ -170,7 +179,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "0.00",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 3
    }
   },
   {
@@ -192,7 +202,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "7.50",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 4
    }
   },
   {
@@ -214,7 +225,8 @@
    "stock_status": "IN_STOCK",
    "shipping": {
     "cost": "4.95",
-    "currency": "USD"
+    "currency": "USD",
+    "days": 5
    }
   }
  ],
