@@ -11,6 +11,8 @@ const state = {
   results: null,
   choice: null,
   handoff: null,
+  passport: null,
+  passportBusy: false,
   stage: "composer",
 };
 
@@ -111,6 +113,7 @@ function reachedStage(key) {
   if (key === "overview") return Boolean(state.overview);
   if (key === "results") return Boolean(state.results);
   if (key === "choice") return Boolean(state.choice);
+  if (key === "passport") return true;
   return target <= order.indexOf(state.stage);
 }
 
@@ -129,6 +132,7 @@ function render() {
     overview: viewOverview,
     results: viewResults,
     choice: viewChoice,
+    passport: viewPassport,
   }[state.stage] || viewComposer;
   app.append(view());
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -159,7 +163,11 @@ function viewComposer() {
         onclick: () => { input.value = EXAMPLE; input.focus(); },
       }, "Use the coat example"),
     ),
-    el("p", { class: "small", text: "Your shopping passport (sizes, brands you avoid) is used only with your consent, and you can export or delete it at any time." }),
+    el("p", { class: "small" },
+      "Your shopping passport (sizes, brands you avoid) is used only with your consent. ",
+      el("button", { class: "linkish", type: "button", onclick: () => go("passport") }, "Open your passport"),
+      " to see, export or delete it.",
+    ),
   );
   panel.append(form);
   return panel;
@@ -291,7 +299,7 @@ async function research() {
     state.results = results;
     state.stage = "overview";
     render();
-    announce(`${overview.variants} distinct options found across ${overview.sources} shops.`);
+    announce(`${overview.variants} distinct options found across ${overview.sources} ${overview.sources === 1 ? "shop" : "shops"}.`);
   } catch (error) {
     showError(error);
   }
@@ -345,7 +353,74 @@ function viewOverview() {
       el("button", { class: "primary", type: "button", onclick: () => go("results") }, "See the options"),
     ),
   );
+  panel.append(refinePanel());
   return panel;
+}
+
+/* --- 3b. changing your mind, from the market -------------------------------------------------- */
+
+function refinePanel() {
+  const form = el("form", {
+    class: "refine",
+    onsubmit: (event) => { event.preventDefault(); submitRefine(form); },
+  },
+    el("h2", { text: "Change a requirement" }),
+    el("p", { class: "small", text: "The market you just read came from your rules. Change one here and the shops are read again from that rule forward — the old view is kept as an earlier requirement version, never overwritten." }),
+    refineField("price", "Budget (total, in the shop's currency)", "number", "250"),
+    refineField("size", "Size", "text", "M"),
+    refineField("material", "Material", "text", "wool"),
+    refineField("delivery_date", "Delivered by", "date", ""),
+    el("h2", { text: "Your rules so far" }),
+    el("ul", { class: "reasons" }, ...((state.mission && state.mission.criteria) || []).map((rule) => el("li", { text: `${rule.rule} — ${rule.priority}` }))),
+    el("div", { class: "actions" },
+      el("button", { class: "primary", type: "submit" }, "Update the market"),
+      el("button", { class: "ghost", type: "button", onclick: () => go("composer") }, "Change the request instead"),
+      el("button", { class: "ghost", type: "button", onclick: () => go("passport") }, "Your passport"),
+    ),
+  );
+  return form;
+}
+
+function refineField(field, label, type, placeholder) {
+  const id = `refine-${field}`;
+  return el("div", { class: "question" },
+    el("label", { for: id, text: label }),
+    el("input", { id, name: field, type, placeholder, autocomplete: "off" }),
+  );
+}
+
+async function submitRefine(form) {
+  const changes = [];
+  for (const field of ["price", "size", "material", "delivery_date"]) {
+    const input = form.elements[field];
+    if (input && input.value.trim()) changes.push({ field, value: input.value.trim() });
+  }
+  if (!changes.length) {
+    showError(new Error("Fill in the one requirement you want to change."));
+    return;
+  }
+  const button = form.querySelector("button[type=submit]");
+  busy(button, true);
+  announce("Applying your change and re-reading the shops from that rule forward.");
+  try {
+    const payload = await api(`/api/v1/missions/${state.mission.mission_id}/requirements`, {
+      method: "PATCH",
+      body: JSON.stringify({ changes }),
+    });
+    state.mission = payload.mission;
+    state.results = null;
+    state.choice = null;
+    state.handoff = null;
+    state.overview = await api(`/api/v1/missions/${state.mission.mission_id}/overview`);
+    state.results = await api(`/api/v1/missions/${state.mission.mission_id}/results?top=10`);
+    state.stage = "overview";
+    render();
+    const reran = payload.rerun && payload.rerun.research_rerun;
+    announce(`Requirement version ${payload.requirement_version} recorded. ${reran ? "The shops were read again." : "The same listings were scored against the new rule."}`);
+  } catch (error) {
+    showError(error);
+    busy(button, false);
+  }
 }
 
 /* --- 4. the options ---------------------------------------------------------------------- */
@@ -565,6 +640,186 @@ function handoffPanel(package_) {
     ),
   );
   return panel;
+}
+
+/* --- 6. the shopping passport ------------------------------------------------------------ */
+
+function passportUserId() {
+  let id = window.localStorage.getItem("passport_user");
+  if (!id) {
+    id = `usr_${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem("passport_user", id);
+  }
+  return id;
+}
+
+async function loadPassport() {
+  if (state.passportBusy) return;
+  state.passportBusy = true;
+  try {
+    state.passport = await api(`/api/v1/passport?user_id=${encodeURIComponent(passportUserId())}`);
+  } catch (error) {
+    showError(error);
+  } finally {
+    state.passportBusy = false;
+    if (state.stage === "passport") render();
+  }
+}
+
+function viewPassport() {
+  if (!state.passport && !state.passportBusy) loadPassport();
+  const panel = el("section", { class: "panel", "aria-labelledby": "passport-title" },
+    el("h1", { id: "passport-title", text: "Your shopping passport" }),
+    el("p", { class: "lede", text: "Sizes, measurements and brands you avoid. Nothing here is used for a search without your permission, and you can take all of it back." }),
+  );
+  const passport = state.passport;
+  if (!passport) {
+    panel.append(el("p", { class: "note", text: "Reading your passport…" }));
+    return panel;
+  }
+  panel.append(el("p", { class: passport.scopes.length ? "small" : "note", text: passport.scopes.length
+    ? `You have given permission for: ${passport.scopes.join(", ")}.`
+    : "No permission given yet — nothing can be stored or used until you allow it." }));
+
+  if (passport.facts.length) {
+    const list = el("ul", { class: "reasons" });
+    for (const fact of passport.facts) {
+      const usable = (passport.usable_for_shopping || []).includes(fact.id);
+      list.append(el("li", {
+        text: `${fact.type.replace(/_/g, " ")}: ${fact.value}${fact.unit ? ` ${fact.unit}` : ""} — ${usable ? "may be used for a search" : "stored, not used (no live permission)"}`,
+      }));
+    }
+    panel.append(el("h2", { text: "What is stored" }), list);
+  } else {
+    panel.append(el("p", { class: "small", text: "Nothing is stored yet." }));
+  }
+
+  if ((passport.derived_copies || []).length) {
+    const list = el("ul", { class: "reasons" });
+    for (const copy of passport.derived_copies) {
+      list.append(el("li", { text: `Used in ${copy.kind.replace(/_/g, " ")} (${copy.fact_ids.length} fact${copy.fact_ids.length === 1 ? "" : "s"}) — deleting removes this too` }));
+    }
+    panel.append(el("h2", { text: "Where it has been used" }), list);
+  }
+
+  panel.append(passportForm());
+  panel.append(el("div", { class: "actions" },
+    el("button", { class: "ghost", type: "button", onclick: () => exportPassport() }, "Export everything"),
+    el("button", { class: "ghost", type: "button", onclick: () => revokePassport() }, "Stop using it for searches"),
+    el("button", { class: "ghost", type: "button", onclick: () => deletePassport() }, "Delete everything"),
+    el("button", { class: "ghost", type: "button", onclick: () => go(state.mission ? "overview" : "composer") }, "Back"),
+  ));
+  return panel;
+}
+
+function passportForm() {
+  const form = el("form", { class: "passport", onsubmit: (event) => { event.preventDefault(); savePassportFact(form); } },
+    el("h2", { text: "Add a fact" }),
+    el("div", { class: "question" },
+      el("label", { for: "passport-type", text: "What kind of fact" }),
+      el("select", { id: "passport-type", name: "type" },
+        el("option", { value: "measurement", text: "A measurement" }),
+        el("option", { value: "size", text: "Your size" }),
+        el("option", { value: "brand_avoid", text: "A brand to avoid" }),
+        el("option", { value: "budget", text: "A usual budget" }),
+      ),
+    ),
+    el("div", { class: "question" },
+      el("label", { for: "passport-value", text: "The fact itself" }),
+      el("input", { id: "passport-value", name: "value", type: "text", autocomplete: "off", placeholder: "chest 92 / M / Acme" }),
+    ),
+    el("div", { class: "question" },
+      el("label", { for: "passport-unit", text: "Unit (optional)" }),
+      el("input", { id: "passport-unit", name: "unit", type: "text", autocomplete: "off", placeholder: "cm" }),
+    ),
+    el("label", { class: "small" },
+      el("input", { type: "checkbox", name: "consent" }),
+      " I allow this app to store this fact and use it for searches.",
+    ),
+    el("div", { class: "actions" },
+      el("button", { class: "primary", type: "submit" }, "Save the fact"),
+    ),
+  );
+  return form;
+}
+
+async function revokePassport() {
+  announce("Withdrawing permission to use your passport.");
+  try {
+    state.passport = await api("/api/v1/passport", {
+      method: "PUT",
+      body: JSON.stringify({ user_id: passportUserId(), revoke_scopes: ["shopping"], facts: [] }),
+    });
+    render();
+    announce("Permission withdrawn. Your facts are kept, and no search may use them.");
+  } catch (error) {
+    showError(error);
+  }
+}
+
+async function savePassportFact(form) {
+  const value = form.elements.value.value.trim();
+  const consent = form.elements.consent.checked;
+  if (!value) {
+    showError(new Error("Write the fact you want to save."));
+    return;
+  }
+  if (!consent) {
+    showError(new Error("Nothing is stored without your permission."));
+    return;
+  }
+  const button = form.querySelector("button[type=submit]");
+  busy(button, true);
+  announce("Saving your fact.");
+  try {
+    state.passport = await api("/api/v1/passport", {
+      method: "PUT",
+      body: JSON.stringify({
+        user_id: passportUserId(),
+        grant_scopes: ["shopping"],
+        facts: [{
+          type: form.elements.type.value,
+          value,
+          unit: form.elements.unit.value.trim() || null,
+          consent_scope: "shopping",
+          source: "user",
+        }],
+      }),
+    });
+    render();
+    announce("Saved. Only a search you start may use it.");
+  } catch (error) {
+    showError(error);
+    busy(button, false);
+  }
+}
+
+async function exportPassport() {
+  announce("Exporting everything in your passport.");
+  try {
+    const payload = await api(`/api/v1/passport/export?user_id=${encodeURIComponent(passportUserId())}`);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const link = el("a", { href: URL.createObjectURL(blob), download: "shopping-passport.json" }, "Download your passport");
+    link.click();
+    URL.revokeObjectURL(link.href);
+    announce("Your passport was written to a file.");
+  } catch (error) {
+    showError(error);
+  }
+}
+
+async function deletePassport() {
+  const sure = window.confirm("Delete every saved fact and every copy of it? This cannot be undone.");
+  if (!sure) return;
+  announce("Deleting your passport.");
+  try {
+    const receipt = await api(`/api/v1/passport?user_id=${encodeURIComponent(passportUserId())}`, { method: "DELETE" });
+    state.passport = await api(`/api/v1/passport?user_id=${encodeURIComponent(passportUserId())}`);
+    render();
+    announce(`Deleted ${receipt.facts_deleted} fact(s) and ${receipt.derived_copies_deleted} copy/copies of them.`);
+  } catch (error) {
+    showError(error);
+  }
 }
 
 /* --- boot --------------------------------------------------------------------------------- */

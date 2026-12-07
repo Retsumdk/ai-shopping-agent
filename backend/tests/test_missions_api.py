@@ -157,3 +157,63 @@ def test_the_app_shell_and_the_pwa_manifest_are_served() -> None:
     assert manifest.json()["display"] == "standalone"
     assert any(icon["sizes"] == "512x512" for icon in manifest.json()["icons"])
     assert worker.status_code == 200
+
+
+def test_refining_a_requirement_from_the_market_screen_makes_a_new_version_and_rereads_the_shops() -> None:
+    with client() as app:
+        mission = researched(app)
+        mission_id = mission["mission_id"]
+        before = app.get(f"/api/v1/missions/{mission_id}").json()["requirement_version"]
+        first_overview = app.get(f"/api/v1/missions/{mission_id}/overview").json()
+        refined = app.patch(
+            f"/api/v1/missions/{mission_id}/requirements",
+            json={"changes": [{"field": "price", "value": "250"}]},
+        )
+        assert refined.status_code == 200, refined.text
+        body = refined.json()
+        overview = app.get(f"/api/v1/missions/{mission_id}/overview").json()
+
+    assert body["requirement_version"] == before + 1
+    assert body["rerun"]["research_rerun"] is True
+    assert "price" in body["rerun"]["changed"]
+    assert body["rerun"]["from"] == "researching"
+    assert any(rule["field"] == "price" and "250" in rule["rule"] for rule in body["mission"]["criteria"])
+    assert overview["requirement_version"] != first_overview["requirement_version"]
+    assert overview["requirement_version"] == body["run_requirement_version"]
+
+
+def test_a_refine_that_changes_nothing_is_refused_instead_of_recording_an_empty_version() -> None:
+    with client() as app:
+        mission = researched(app)
+        mission_id = mission["mission_id"]
+        first = app.patch(
+            f"/api/v1/missions/{mission_id}/requirements",
+            json={"changes": [{"field": "size", "value": "M"}]},
+        )
+        assert first.status_code == 200, first.text
+        again = app.patch(
+            f"/api/v1/missions/{mission_id}/requirements",
+            json={"changes": [{"field": "size", "value": "M"}]},
+        )
+
+    assert again.status_code == 400
+    assert again.json()["error"]["code"] == "bad_requirement"
+
+
+def test_a_material_refine_keeps_the_read_shops_and_only_reruns_the_later_stages() -> None:
+    with client() as app:
+        mission = researched(app)
+        mission_id = mission["mission_id"]
+        refined = app.patch(
+            f"/api/v1/missions/{mission_id}/requirements",
+            json={"changes": [{"field": "material", "value": "Cashmere"}]},
+        )
+        assert refined.status_code == 200, refined.text
+        body = refined.json()
+        results = app.get(f"/api/v1/missions/{mission_id}/results").json()
+
+    assert body["rerun"]["research_rerun"] is False
+    assert body["rerun"]["from"] == "deep_analysis"
+    rules = body["mission"]["criteria"]
+    assert any(rule["field"] == "material" and "cashmere" in rule["rule"].lower() for rule in rules)
+    assert results["requirement_version"] == body["requirement_version"]

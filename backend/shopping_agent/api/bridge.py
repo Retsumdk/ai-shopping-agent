@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .dispatch import dispatch
+from .dispatch import dispatch, forget_passport
 from .missions import MissionService
 
 _SERVICE: MissionService | None = None
@@ -29,6 +29,7 @@ def reset() -> None:
     """Forget the held mission — used by tests and by the page's *start again*."""
     global _SERVICE
     _SERVICE = None
+    forget_passport()
 
 
 def _json(value: Any) -> Any:

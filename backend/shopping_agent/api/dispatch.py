@@ -16,6 +16,10 @@ import re
 from decimal import Decimal
 from typing import Any
 
+from ..models.entities import PassportFact
+from ..passport.consent import ConsentError, ConsentLedger
+from ..passport.export_delete import PassportService
+from ..passport.store import ConsentRequired, PassportError, PassportStore
 from .missions import MissionError, MissionService, MissionStageError
 
 PREFIX = "/api/v1"
@@ -29,6 +33,37 @@ _ACTIONS = re.compile(r"^/api/v1/missions/(?P<mission>[A-Za-z0-9_-]+)/actions$")
 _HANDOFF = re.compile(r"^/api/v1/missions/(?P<mission>[A-Za-z0-9_-]+)/handoff$")
 _CLAIM = re.compile(r"^/api/v1/missions/(?P<mission>[A-Za-z0-9_-]+)/claims/(?P<claim>[A-Za-z0-9_-]+)$")
 _EVIDENCE = re.compile(r"^/api/v1/offers/(?P<record>[A-Za-z0-9_-]+)/evidence$")
+_REQUIREMENTS = re.compile(r"^/api/v1/missions/(?P<mission>[A-Za-z0-9_-]+)/requirements$")
+
+_PASSPORT: PassportService | None = None
+
+
+def passport_service() -> PassportService:
+    """One passport service for the life of the process (or the page), as the server keeps one."""
+    global _PASSPORT
+    if _PASSPORT is None:
+        _PASSPORT = PassportService(PassportStore(ConsentLedger()))
+    return _PASSPORT
+
+
+def forget_passport() -> None:
+    """Drop every stored fact — tests and the page's *start again* use this."""
+    global _PASSPORT
+    _PASSPORT = None
+
+
+def _passport_payload(service: PassportService, user_id: str) -> dict[str, Any]:
+    """The facts, what a search may use, and what it may not."""
+    data = service.data_map(user_id)
+    applied = service.store.applied(user_id)
+    return {
+        "user_id": user_id,
+        "scopes": list(service.store.ledger.scopes(user_id)),
+        "facts": data["facts"],
+        "usable_for_shopping": [fact.id for fact in applied.facts],
+        "withheld": [{"id": row.fact_id, "reason": row.reason} for row in applied.withheld],
+        "derived_copies": data["derived_copies"],
+    }
 
 
 def error(status: int, code: str, message: str, hint: str) -> tuple[int, dict[str, Any]]:
@@ -166,6 +201,74 @@ def dispatch(
             if not mission_id:
                 return error(400, "no_mission", "Which mission is this option from?", "Pass mission_id.")
             return 200, service.evidence(mission_id, match["record"])
+
+        match = _REQUIREMENTS.match(path)
+        if match:
+            if method != "PATCH":
+                return error(405, "method", "That address does not take that request.", "PATCH only.")
+            raw = body.get("changes") or []
+            if not isinstance(raw, list):
+                return error(400, "bad_requirement", "That change cannot be applied.", "changes must be a list")
+            changes = [
+                {"field": str(row.get("field", "")), "value": str(row.get("value", ""))}
+                for row in raw
+                if isinstance(row, dict)
+            ]
+            try:
+                return 200, service.revise_requirements(match["mission"], changes)
+            except MissionStageError as exc:
+                return error(400, "bad_requirement", "That change cannot be applied.", str(exc))
+
+        if path == f"{PREFIX}/passport":
+            user_id = str(query.get("user_id") or body.get("user_id") or "").strip()
+            if len(user_id) < 3:
+                return error(400, "no_user", "Which passport is this?", "Pass user_id.")
+            passport = passport_service()
+            if method == "GET":
+                return 200, _passport_payload(passport, user_id)
+            if method == "DELETE":
+                return 200, passport.delete(user_id).as_dict()
+            if method != "PUT":
+                return error(405, "method", "That address does not take that request.", "GET, PUT or DELETE.")
+            scopes = body.get("grant_scopes") or []
+            if not isinstance(scopes, list):
+                return error(400, "bad_scope", "Those permissions cannot be read.", "grant_scopes must be a list.")
+            for scope in scopes:
+                try:
+                    passport.store.ledger.grant(user_id, str(scope))
+                except ConsentError as exc:
+                    return error(400, "bad_scope", "That permission does not exist.", str(exc))
+            facts = body.get("facts") or []
+            if not isinstance(facts, list):
+                return error(400, "bad_fact", "Those facts cannot be read.", "facts must be a list.")
+            for row in facts:
+                if not isinstance(row, dict):
+                    continue
+                try:
+                    passport.store.add(
+                        PassportFact(
+                            user_id=user_id,
+                            type=str(row.get("type", "")),
+                            value=str(row.get("value", "")),
+                            unit=str(row["unit"]) if row.get("unit") else None,
+                            consent_scope=str(row.get("consent_scope") or "shopping"),
+                            source=str(row.get("source") or "user"),  # type: ignore[arg-type]
+                            explicit_permission=bool(row.get("explicit_permission")),
+                        )
+                    )
+                except ConsentRequired as exc:
+                    return error(403, "consent_required", "Your passport needs your permission first.", str(exc))
+                except PassportError as exc:
+                    return error(400, "bad_fact", "That fact cannot be stored.", str(exc))
+                except ValueError as exc:
+                    return error(400, "bad_fact", "That fact cannot be stored.", str(exc))
+            return 200, _passport_payload(passport, user_id)
+
+        if path == f"{PREFIX}/passport/export":
+            user_id = str(query.get("user_id") or "").strip()
+            if len(user_id) < 3:
+                return error(400, "no_user", "Which passport is this?", "Pass user_id.")
+            return 200, passport_service().export(user_id)
 
     except MissionError as exc:
         return error(404, "no_mission", "That mission does not exist.", str(exc))

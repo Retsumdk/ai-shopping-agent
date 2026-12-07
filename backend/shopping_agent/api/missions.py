@@ -22,7 +22,7 @@ from typing import Any, cast
 
 from ..agent.clarify import Answer, AnswerKind, Clarification, ClarificationError, clarify, record_answers
 from ..agent.intake import StructuredBrief, criteria_from_brief, parse_brief
-from ..agent.requirements import RequirementBook
+from ..agent.requirements import RequirementBook, plan_rerun
 from ..connectors.base import Connector, OfferRecord
 from ..connectors.fixture_api import ApiConnector
 from ..connectors.fixture_feed import FeedConnector
@@ -32,7 +32,7 @@ from ..evidence.freshness import Freshness
 from ..funnel.filter import facts_of
 from ..funnel.run import FunnelRun, run_funnel
 from ..handoff.revalidate import Handoff, handoff
-from ..models.entities import Claim, Criterion, EvidenceClass, Priority
+from ..models.entities import Claim, Criterion, EvidenceClass, MissionStage, Priority, RequirementVersion
 from ..models.ids import new_id
 from ..models.money import utcnow
 from ..ranking.choose import Choice, NoResult, choose, no_result
@@ -42,6 +42,7 @@ from ..ranking.cost import DeliveredCost, from_offer
 from ..ranking.score import Score, rank, score_item
 
 MAX_RESULTS = 20
+REFINE_FIELDS: tuple[str, ...] = ("price", "size", "material", "delivery_date")
 _GATE_NAMES_BY_NUMBER: dict[int, str] = {int(gate): name for gate, name in GATE_NAMES.items()}
 _AUDIENCE = re.compile(r"\bfor (women|men|kids|children)\b|\b(women|men|kids|children)'?s\b", re.IGNORECASE)
 _RETURN_FRIENDLY = ("30", "60", "90", "free", "day")
@@ -165,6 +166,32 @@ def _board(brief: StructuredBrief) -> list[Criterion]:
             Criterion(field="use_case", operator="contains", value=audience, priority=Priority.PREFERRED)
         )
     return criteria
+
+
+def _refined_criterion(field: str, value: str, current: list[Criterion]) -> Criterion:
+    """One criterion from a line the market screen sent, or a refusal that names the field."""
+    if field == "price":
+        try:
+            amount = Decimal(value.replace(",", "").strip()).quantize(Decimal("0.01"))
+        except (ArithmeticError, ValueError) as exc:
+            raise MissionStageError(f"{value!r} is not a price") from exc
+        if amount <= 0:
+            raise MissionStageError("a budget has to be more than zero")
+        currency = next((item.unit for item in current if item.field == "price" and item.unit), "USD")
+        return Criterion(field="price", operator="lte", value=amount, unit=currency, priority=Priority.MANDATORY)
+    if field == "size":
+        return Criterion(field="size", operator="eq", value=value, priority=Priority.MANDATORY)
+    if field == "material":
+        return Criterion(field="material", operator="contains", value=value.lower(), priority=Priority.PREFERRED)
+    if field == "delivery_date":
+        try:
+            when = date.fromisoformat(value)
+        except ValueError as exc:
+            raise MissionStageError(f"{value!r} is not a date (YYYY-MM-DD)") from exc
+        return Criterion(
+            field="delivery_date", operator="lte", value=when.isoformat(), unit="date", priority=Priority.MANDATORY
+        )
+    raise MissionStageError(f"{field!r} is not a requirement the market screen can change")
 
 
 def _money(value: Decimal | None, currency: str | None) -> dict[str, object] | None:
@@ -348,6 +375,53 @@ class MissionService:
             mission.stage = "ready"
             mission.updated_at = utcnow()
         return mission
+
+    def revise_requirements(
+        self, mission_id: str, changes: list[dict[str, Any]], *, now: datetime | None = None
+    ) -> dict[str, object]:
+        """One refine from the market screen: a new version, then only the stages it invalidates."""
+        mission = self.get(mission_id)
+        current = mission.book.current()
+        if current is None:  # pragma: no cover - a mission always records version 1
+            raise MissionStageError("the requirement board has no version")
+        if not changes:
+            raise MissionStageError("a refine needs at least one change")
+        updated = list(current.criteria)
+        for change in changes:
+            field = str(change.get("field") or "").strip()
+            value = str(change.get("value") or "").strip()
+            if not value:
+                raise MissionStageError(f"a new {field or 'requirement'} needs a value")
+            updated = [item for item in updated if item.field != field]
+            updated.append(_refined_criterion(field, value, current.criteria))
+        updated = _with_audience(updated, mission.brief)
+        candidate = RequirementVersion(
+            mission_id=mission.mission_id, version=current.version + 1, criteria=updated
+        )
+        preview = plan_rerun(current, candidate)
+        if not preview.stages:
+            raise MissionStageError("that change leaves the requirements as they are")
+        moment = now or utcnow()
+        with self._lock:
+            version, plan = mission.book.revise(updated, note="requirements refined from the market overview")
+            mission.updated_at = utcnow()
+        reran = False
+        if plan.covers(MissionStage.RESEARCHING):
+            self.research(mission_id, now=moment)
+            reran = True
+        run = mission.run
+        return {
+            "mission": self.mission_payload(mission),
+            "requirement_version": version.version,
+            "run_requirement_version": run.overview.requirement_version if run is not None else None,
+            "rerun": {
+                "from": plan.from_stage.value,
+                "stages": [stage.value for stage in plan.stages],
+                "changed": list(plan.changed_fields),
+                "reason": plan.reason,
+                "research_rerun": reran,
+            },
+        }
 
     # -- the stages the screens drive -------------------------------------------------------
 

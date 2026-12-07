@@ -27,6 +27,10 @@ from shopping_agent import __version__
 from shopping_agent.api.missions import MissionError, MissionService, MissionStageError
 from shopping_agent.db.base import database_url, make_engine
 from shopping_agent.db.tables import Base
+from shopping_agent.models.entities import PassportFact
+from shopping_agent.passport.consent import ConsentError, ConsentLedger
+from shopping_agent.passport.export_delete import PassportService
+from shopping_agent.passport.store import ConsentRequired, PassportError, PassportStore
 
 FRONTEND = Path(__file__).resolve().parents[1] / "static"
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -49,6 +53,47 @@ class AnswersBody(BaseModel):
 class ActionBody(BaseModel):
     type: Literal["choose", "top3", "top10", "cheaper"]
     record_id: str | None = None
+
+
+class RequirementChange(BaseModel):
+    """One line the market screen changed: which rule, and the new value."""
+
+    field: Literal["price", "size", "material", "delivery_date"]
+    value: str = Field(min_length=1, max_length=80)
+
+
+class RequirementsBody(BaseModel):
+    changes: list[RequirementChange] = Field(default_factory=list)
+
+
+class PassportFactRow(BaseModel):
+    type: str = Field(min_length=1, max_length=40)
+    value: str = Field(min_length=1, max_length=120)
+    unit: str | None = Field(default=None, max_length=20)
+    consent_scope: Literal["shopping", "personalisation", "analytics"] = "shopping"
+    source: Literal["user", "derived"] = "user"
+    explicit_permission: bool = False
+
+
+class PassportBody(BaseModel):
+    user_id: str = Field(min_length=3, max_length=64)
+    grant_scopes: list[Literal["shopping", "personalisation", "analytics"]] = Field(default_factory=list)
+    revoke_scopes: list[Literal["shopping", "personalisation", "analytics"]] = Field(default_factory=list)
+    facts: list[PassportFactRow] = Field(default_factory=list)
+
+
+def _passport_payload(service: PassportService, user_id: str) -> dict[str, object]:
+    """What the passport page shows: the facts, what a mission may use, and what it may not."""
+    data = service.data_map(user_id)
+    applied = service.store.applied(user_id)
+    return {
+        "user_id": user_id,
+        "scopes": list(service.store.ledger.scopes(user_id)),
+        "facts": cast(list[object], data["facts"]),
+        "usable_for_shopping": [fact.id for fact in applied.facts],
+        "withheld": [{"id": row.fact_id, "reason": row.reason} for row in applied.withheld],
+        "derived_copies": cast(list[object], data["derived_copies"]),
+    }
 
 
 class HandoffBody(BaseModel):
@@ -79,6 +124,8 @@ def create_app(service: MissionService | None = None) -> FastAPI:
     )
     missions = service or MissionService()
     app.state.missions = missions
+    passport = PassportService(PassportStore(ConsentLedger()))
+    app.state.passport = passport
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
@@ -189,6 +236,48 @@ def create_app(service: MissionService | None = None) -> FastAPI:
             return _error(404, "no_option", "That option is not on this mission.", str(exc))
         except MissionStageError as exc:
             return _error(409, "wrong_stage", "Research has not run yet.", str(exc))
+
+    @app.patch("/api/v1/missions/{mission_id}/requirements")
+    def refine_requirements(mission_id: str, body: RequirementsBody) -> Any:
+        try:
+            return missions.revise_requirements(mission_id, [row.model_dump() for row in body.changes])
+        except MissionError as exc:
+            return _error(404, "no_mission", "That mission does not exist.", str(exc))
+        except MissionStageError as exc:
+            return _error(400, "bad_requirement", "That change cannot be applied.", str(exc))
+
+    @app.get("/api/v1/passport")
+    def read_passport(user_id: str = Query(min_length=3, max_length=64)) -> Any:
+        return _passport_payload(passport, user_id)
+
+    @app.get("/api/v1/passport/export")
+    def export_passport(user_id: str = Query(min_length=3, max_length=64)) -> Any:
+        return passport.export(user_id)
+
+    @app.put("/api/v1/passport")
+    def write_passport(body: PassportBody) -> Any:
+        for scope in body.grant_scopes:
+            try:
+                passport.store.ledger.grant(body.user_id, scope)
+            except ConsentError as exc:
+                return _error(400, "bad_scope", "That permission does not exist.", str(exc))
+        for scope in body.revoke_scopes:
+            try:
+                passport.store.ledger.revoke(body.user_id, scope)
+            except ConsentError as exc:
+                return _error(400, "bad_scope", "That permission is not in force.", str(exc))
+        for row in body.facts:
+            try:
+                passport.store.add(PassportFact(user_id=body.user_id, **row.model_dump()))
+            except ConsentRequired as exc:
+                return _error(403, "consent_required", "Your passport needs your permission first.", str(exc))
+            except PassportError as exc:
+                return _error(400, "bad_fact", "That fact cannot be stored.", str(exc))
+        return _passport_payload(passport, body.user_id)
+
+    @app.delete("/api/v1/passport")
+    def delete_passport(user_id: str = Query(min_length=3, max_length=64)) -> Any:
+        return passport.delete(user_id).as_dict()
 
     @app.exception_handler(Exception)
     async def unhandled(_request: Request, exc: Exception) -> JSONResponse:

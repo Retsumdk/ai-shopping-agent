@@ -113,6 +113,62 @@ def test_bridge_answers_the_same_errors() -> None:
     assert _bridge("GET", "/healthz")["status"] == 200
 
 
+def test_bridge_and_http_answer_the_same_refine_and_passport() -> None:
+    http = TestClient(create_app())
+    created = http.post("/api/v1/missions", json={"text": REQUEST}).json()
+    mission_id = created["mission_id"]
+    http.post(
+        f"/api/v1/missions/{mission_id}/answers",
+        json={"answers": [_answer(row) for row in created["questions"]]},
+    )
+    http.post(f"/api/v1/missions/{mission_id}/research")
+    over_http = http.patch(
+        f"/api/v1/missions/{mission_id}/requirements", json={"changes": [{"field": "price", "value": "150"}]}
+    ).json()
+
+    bridge.reset()
+    seen = _bridge("POST", "/api/v1/missions", {"text": REQUEST})["body"]
+    mirror_id = seen["mission_id"]
+    answers = [_answer(row) for row in seen["questions"]]
+    _bridge("POST", f"/api/v1/missions/{mirror_id}/answers", {"answers": answers})
+    _bridge("POST", f"/api/v1/missions/{mirror_id}/research")
+    over_bridge = _bridge(
+        "PATCH", f"/api/v1/missions/{mirror_id}/requirements", {"changes": [{"field": "price", "value": "150"}]}
+    )["body"]
+
+    assert sorted(over_bridge) == sorted(over_http)
+    assert over_bridge["requirement_version"] == over_http["requirement_version"]
+    assert over_bridge["rerun"] == over_http["rerun"]
+    assert over_bridge["mission"]["criteria"] == over_http["mission"]["criteria"]
+
+    passport_body = {
+        "user_id": "usr_ana",
+        "grant_scopes": ["shopping"],
+        "facts": [{"type": "measurement", "value": "chest 92", "unit": "cm"}],
+    }
+    def shape(payload: dict[str, Any]) -> dict[str, Any]:
+        """The same answer with the generated ids taken out: two stores mint different ones."""
+        return {
+            **{key: value for key, value in payload.items() if key not in {"facts", "usable_for_shopping"}},
+            "facts": sorted(
+                (row["type"], row["scope"], row["id"].split("_")[0]) for row in payload.get("facts", [])
+            ),
+            "usable": len(payload.get("usable_for_shopping", [])),
+        }
+
+    http_put = http.put("/api/v1/passport", json=passport_body).json()
+    bridge.reset()
+    assert shape(_bridge("PUT", "/api/v1/passport", passport_body)["body"]) == shape(http_put)
+    assert shape(_bridge("GET", "/api/v1/passport", None, {"user_id": "usr_ana"})["body"]) == shape(
+        http.get("/api/v1/passport", params={"user_id": "usr_ana"}).json()
+    )
+    http_delete = http.delete("/api/v1/passport", params={"user_id": "usr_ana"}).json()
+    bridge_delete = _bridge("DELETE", "/api/v1/passport", None, {"user_id": "usr_ana"})["body"]
+    assert sorted(bridge_delete) == sorted(http_delete)
+    assert bridge_delete["facts_deleted"] == http_delete["facts_deleted"]
+    assert bridge_delete["already_deleted"] == http_delete["already_deleted"]
+
+
 def test_the_demo_bundle_carries_the_engine_it_imports() -> None:
     backend = Path(__file__).resolve().parents[1]
     bundle = backend / "demo" / "dist" / "py.zip"
