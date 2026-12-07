@@ -14,7 +14,6 @@ import mimetypes
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -24,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from shopping_agent import __version__
+from shopping_agent.agent.actions import ActionError
 from shopping_agent.api.missions import MissionError, MissionService, MissionStageError
 from shopping_agent.db.base import database_url, make_engine
 from shopping_agent.db.tables import Base
@@ -51,8 +51,9 @@ class AnswersBody(BaseModel):
 
 
 class ActionBody(BaseModel):
-    type: Literal["choose", "top3", "top10", "cheaper"]
+    type: Literal["choose", "top3", "top10", "cheaper", "sooner", "quality", "fit", "brands", "rerank"]
     record_id: str | None = None
+    params: dict[str, Any] = Field(default_factory=dict)
 
 
 class RequirementChange(BaseModel):
@@ -188,22 +189,13 @@ def create_app(service: MissionService | None = None) -> FastAPI:
     @app.post("/api/v1/missions/{mission_id}/actions")
     def act(mission_id: str, body: ActionBody) -> Any:
         try:
-            if body.type == "choose":
-                return missions.choose(mission_id)
-            top = 3 if body.type == "top3" else 10
-            ranked = missions.results(mission_id, top=top)
-            if body.type == "cheaper":
-                items = cast(list[dict[str, Any]], ranked["items"])
-                rows = sorted(
-                    items,
-                    key=lambda row: Decimal(str((row["price"] or {}).get("amount", "0"))),
-                )
-                return {**ranked, "items": rows}
-            return ranked
+            return missions.act(mission_id, body.type, dict(body.params))
         except MissionError as exc:
             return _error(404, "no_mission", "That mission does not exist.", str(exc))
         except MissionStageError as exc:
             return _error(409, "wrong_stage", "Research has not run yet.", str(exc))
+        except ActionError as exc:
+            return _error(422, "bad_action", "That action cannot be run.", str(exc))
 
     @app.post("/api/v1/missions/{mission_id}/handoff")
     def hand_off(mission_id: str, body: HandoffBody) -> Any:

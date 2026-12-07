@@ -88,6 +88,12 @@ def journey(page: Page, base: str) -> None:
     assert page.locator("#drawer-body li").count() >= 1
     page.get_by_role("button", name="Close").click()
 
+    page.get_by_role("button", name="Better quality").click()
+    note = page.locator(".order-tools p.note")
+    note.first.wait_for()
+    assert "reviews" in note.first.inner_text().lower(), "the re-order says what it sorted by"
+    assert page.locator("article.card").count() >= 1
+
     page.get_by_role("button", name="Choose for me").click()
     page.get_by_role("heading", name="One choice, and what it costs you").wait_for()
     assert page.locator("article.card.pick li").count() >= 3, "a choice names its reasons"

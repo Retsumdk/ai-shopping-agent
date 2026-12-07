@@ -441,6 +441,7 @@ function viewResults() {
   if (results.coverage && results.coverage.reduced) {
     panel.append(el("p", { class: "note warn", text: results.coverage.note }));
   }
+  if (results.items && results.items.length) panel.append(actionBar(results.action));
   const cards = el("div", { class: "cards" });
   for (const item of results.items || []) {
     cards.append(optionCard(item));
@@ -457,6 +458,43 @@ function viewResults() {
     ),
   );
   return panel;
+}
+
+/* The brief's other eight actions: they reorder what survived, they never change the rules. */
+async function applyAction(type, params = {}) {
+  announce("Re-ordering the options the way you asked.");
+  try {
+    const payload = await api(`/api/v1/missions/${state.mission.mission_id}/actions`, {
+      method: "POST", body: JSON.stringify({ type, params }),
+    });
+    state.results = payload;
+    render();
+    if (payload.action && payload.action.note) announce(payload.action.note);
+  } catch (error) {
+    showError(error);
+  }
+}
+
+function actionBar(current) {
+  const select = el("select", { id: "rerank-by", "aria-label": "Priority to re-rank by" });
+  for (const [value, label] of [["cost", "price"], ["delivery", "delivery"], ["quality", "quality"], ["fit", "fit"], ["material", "material"], ["returns", "returns"]]) {
+    select.append(el("option", { value, text: label }));
+  }
+  const bar = el("div", { class: "actions", role: "group", "aria-label": "Other ways to order the options" },
+    el("button", { class: "chip", type: "button", onclick: () => applyAction("sooner") }, "Arrives sooner"),
+    el("button", { class: "chip", type: "button", onclick: () => applyAction("quality") }, "Better quality"),
+    el("button", { class: "chip", type: "button", onclick: () => applyAction("fit") }, "Better fit"),
+    el("button", { class: "chip", type: "button", onclick: () => applyAction("brands") }, "Different brands"),
+    el("span", { class: "inline-control" },
+      select,
+      el("button", { class: "chip", type: "button", onclick: () => applyAction("rerank", { prioritise: select.value }) }, "Re-rank"),
+    ),
+  );
+  if (current) {
+    bar.prepend(el("button", { class: "chip", type: "button", onclick: () => applyAction("top10") }, "Original order"));
+  }
+  const note = current && current.note ? el("p", { class: "note", text: current.note }) : null;
+  return el("div", { class: "order-tools" }, bar, note);
 }
 
 function optionCard(item) {

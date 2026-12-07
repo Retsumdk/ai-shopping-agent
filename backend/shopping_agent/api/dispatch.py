@@ -13,9 +13,9 @@ static demo cannot answer differently from the server it stands in for.
 from __future__ import annotations
 
 import re
-from decimal import Decimal
 from typing import Any
 
+from ..agent.actions import ActionError
 from ..models.entities import PassportFact
 from ..passport.consent import ConsentError, ConsentLedger
 from ..passport.export_delete import PassportService
@@ -164,19 +164,13 @@ def dispatch(
             if method != "POST":
                 return error(405, "method", "That address does not take that request.", "POST only.")
             kind = str(body.get("type", "choose"))
-            mission_id = match["mission"]
-            if kind == "choose":
-                return 200, service.choose(mission_id)
-            top = 3 if kind == "top3" else 10
-            ranked = service.results(mission_id, top=top)
-            if kind == "cheaper":
-                raw = ranked.get("items")
-                items: list[dict[str, Any]] = (
-                    [row for row in raw if isinstance(row, dict)] if isinstance(raw, list) else []
-                )
-                rows = sorted(items, key=lambda row: Decimal(str((row.get("price") or {}).get("amount", "0"))))
-                return 200, {**ranked, "items": rows}
-            return 200, ranked
+            params = body.get("params") or {}
+            if not isinstance(params, dict):
+                return error(422, "bad_action", "That action cannot be run.", "params must be an object")
+            try:
+                return 200, service.act(match["mission"], kind, params)
+            except ActionError as exc:
+                return error(422, "bad_action", "That action cannot be run.", str(exc))
 
         match = _HANDOFF.match(path)
         if match:

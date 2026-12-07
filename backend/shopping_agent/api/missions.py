@@ -20,6 +20,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, cast
 
+from ..agent.actions import perform
 from ..agent.clarify import Answer, AnswerKind, Clarification, ClarificationError, clarify, record_answers
 from ..agent.intake import StructuredBrief, criteria_from_brief, parse_brief
 from ..agent.requirements import RequirementBook, plan_rerun
@@ -493,17 +494,49 @@ class MissionService:
         if mission.run is None:
             raise MissionStageError("the shops have not been read yet")
         rows = self.evaluate(mission_id, now=now)
+        return self._results_payload(mission, rows, max(1, min(top, MAX_RESULTS)))
+
+    def act(
+        self,
+        mission_id: str,
+        kind: str,
+        params: dict[str, Any] | None = None,
+        *,
+        now: datetime | None = None,
+    ) -> dict[str, object]:
+        """One of the brief's nine named actions, ordered by ``agent.actions`` and shaped like results."""
+        if kind == "choose":
+            return self.choose(mission_id, now=now)
+        mission = self.get(mission_id)
+        if mission.run is None:
+            raise MissionStageError("the shops have not been read yet")
+        moment = now or utcnow()
+        rows = self.evaluate(mission_id, now=moment)
+        outcome = perform(kind, rows, params=params or {}, today=moment.date())
+        limit = 3 if kind == "top3" else 10
+        ordered = cast(list[Evaluated], list(outcome.rows))
+        payload = self._results_payload(mission, ordered, limit)
+        payload["action"] = {
+            "type": outcome.kind,
+            "label": outcome.label,
+            "note": outcome.note,
+            "moved": outcome.moved,
+        }
+        return payload
+
+    def _results_payload(self, mission: Mission, rows: list[Evaluated], limit: int) -> dict[str, object]:
+        run = mission.run
+        if run is None:
+            raise MissionStageError("the shops have not been read yet")
         compliant = [row for row in rows if row.verdict.compliant]
         summary = summarise([row.verdict for row in rows])
-        current = mission.book.current()
-        limit = max(1, min(top, MAX_RESULTS))
         current = mission.book.current()
         index = mission.claim_index
         return {
             "mission_id": mission.mission_id,
             "stage": mission.stage,
             "requirement_version": current.version if current else 0,
-            "searched": mission.run.records_seen,
+            "searched": run.records_seen,
             "shortlisted": len(rows),
             "compliant": len(compliant),
             "summary": {
@@ -513,11 +546,11 @@ class MissionService:
                 "zero_violation": summary.zero_violation,
             },
             "coverage": {
-                "note": mission.run.overview.coverage.note,
-                "reduced": mission.run.overview.coverage.reduced,
-                "asked": list(mission.run.overview.coverage.sources_asked),
-                "ok": list(mission.run.overview.coverage.sources_ok),
-                "failures": [list(row) for row in mission.run.overview.coverage.failures],
+                "note": run.overview.coverage.note,
+                "reduced": run.overview.coverage.reduced,
+                "asked": list(run.overview.coverage.sources_asked),
+                "ok": list(run.overview.coverage.sources_ok),
+                "failures": [list(row) for row in run.overview.coverage.failures],
             },
             "items": [self._item_payload(row, index.get(row.record.record_id, {})) for row in rows[:limit]],
             "comparison": [self._comparison_row(row) for row in rows[:limit]],
