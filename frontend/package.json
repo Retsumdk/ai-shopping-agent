@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "build:static": "tsc --noEmit && vite build --outDir ../backend/shopping_agent/static --emptyOutDir",
     "test": "vitest run",
-    "verify": "tsc --noEmit && vitest run && vite build"
+    "verify": "npm run typecheck && npm test && npm run build",
+    "build:app": "tsc --noEmit && vite build --outDir ../backend/shopping_agent/static --emptyOutDir"
   },
   "dependencies": {
     "react": "18.3.1",
