@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import re
 import shutil
 import socketserver
 import sys
@@ -26,8 +27,7 @@ STATIC = PACKAGE / "static"
 WEB = Path(__file__).resolve().parent / "web"
 DIST = Path(__file__).resolve().parent / "dist"
 
-SKIP_DIRS = {"__pycache__", "dist", ".pytest_cache"}
-SHELL_FILES = ["app.js", "styles.css", "manifest.webmanifest", "sw.js"]
+SKIP_DIRS = {"__pycache__", "dist", ".pytest_cache", "static", ".vite"}
 
 
 def zip_engine(target: Path) -> int:
@@ -46,24 +46,28 @@ def zip_engine(target: Path) -> int:
     return written
 
 
+MODULE_SCRIPT = re.compile(r'<script type="module"[^>]*src="[^"]+"[^>]*></script>')
+
+
 def rewrite_shell(source: str) -> str:
-    """Point the shipped shell at the demo's own boot script, ahead of app.js."""
-    marker = '<script type="module" src="/app.js"></script>'
-    if marker not in source:
-        raise SystemExit("the shipped index.html no longer loads /app.js — update demo/build.py")
+    """Point the shipped shell at the demo's own boot script, ahead of the app bundle.
+
+    The client is built by Vite, so the entry script carries a content hash and the tag is
+    found rather than matched literally. The boot note and the pyodide loader go immediately
+    before that tag, which is where the vanilla shell used to load /app.js.
+    """
+    match = MODULE_SCRIPT.search(source)
+    if match is None:
+        raise SystemExit("the shipped index.html no longer loads a module entry — update demo/build.py")
     boot = (
         '<p id="boot-note" class="boot-note" role="status">Starting the shopping engine in this browser…</p>\n'
+        '    <p class="boot-note small" id="boot-detail">'
+        "The demo runs the same Python engine as the product, compiled to WebAssembly in your tab. "
+        "The first load takes a few seconds; everything you type stays in this browser.</p>\n"
         '    <script src="https://cdn.jsdelivr.net/pyodide/v0.28.0/full/pyodide.js"></script>\n'
         '    <script src="/boot.js"></script>\n    '
     )
-    source = source.replace(marker, boot + marker)
-    source = source.replace(
-        "</main>",
-        '      <p class="boot-note small" id="boot-detail">'
-        "The demo runs the same Python engine as the product, compiled to WebAssembly in your tab. "
-        "The first load takes a few seconds; everything you type stays in this browser.</p>\n    </main>",
-    )
-    return source
+    return source[: match.start()] + boot + source[match.start() :]
 
 
 def build() -> Path:
@@ -73,10 +77,12 @@ def build() -> Path:
 
     shell = (STATIC / "index.html").read_text(encoding="utf-8")
     (DIST / "index.html").write_text(rewrite_shell(shell), encoding="utf-8")
-    for name in SHELL_FILES:
-        shutil.copyfile(STATIC / name, DIST / name)
-    for icon in sorted((STATIC / "icons").glob("*.png")):
-        shutil.copyfile(icon, DIST / "icons" / icon.name)
+    for path in sorted(STATIC.rglob("*")):
+        if not path.is_file() or ".vite" in path.parts:
+            continue
+        target = DIST / path.relative_to(STATIC)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
     shutil.copyfile(WEB / "boot.js", DIST / "boot.js")
 
     count = zip_engine(DIST / "py.zip")

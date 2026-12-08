@@ -56,7 +56,8 @@ check runs without a network. Playwright is in the `dev` extra; install its Chro
 - `backend/shopping_agent/passport` — consented profile facts, export and delete
 - `backend/shopping_agent/api` — FastAPI app, `/healthz`, the mission service and the versioned routes under `/api/v1`
 - `backend/shopping_agent/handoff` — the final revalidation (how old the price is) and the exact-variant link
-- `backend/shopping_agent/static` — the PWA: composer, questions, market, options, choice, evidence drawer, offline shell
+- `backend/shopping_agent/static` — the built client the server serves: composer, questions, market, options, choice, evidence drawer, offline shell
+- `frontend/` — the client's source: React 18 + TypeScript on Vite, one state machine (`src/flow.ts`), six screens, 22 component tests
 - `backend/migrations` — Alembic; the migration is the schema
 - `docs/` — architecture, connector and data-source notes
 
@@ -82,6 +83,22 @@ stages the shipped PWA unchanged plus the Python package and a boot script that 
 answers each `/api/v1` call through `shopping_agent.api.bridge` — the same dispatch table the FastAPI
 routes use, with a parity test that holds the two answers equal. The public demo ships as that bundle on
 GitHub Pages.
+
+## The client
+
+The app is a React 18 + TypeScript single-page client, built with Vite. Its built output is committed
+into `backend/shopping_agent/static`, so the server and the static demo both serve the same files and
+neither needs a Node toolchain to run one:
+
+```bash
+cd frontend
+npm ci
+npm run build:app        # typecheck, then build into ../backend/shopping_agent/static
+npm test                 # 22 component tests (vitest + Testing Library)
+```
+
+`backend/tests/test_a11y.py` loads the served page in Chromium and judges the rendered DOM, so a mount
+element that does not exist or a control that is not natively focusable fails the suite.
 
 ## Demo
 

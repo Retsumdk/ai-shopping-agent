@@ -13,6 +13,7 @@ imports and every data file it reads is inside ``demo/dist/py.zip``.
 from __future__ import annotations
 
 import json
+import re
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -146,6 +147,7 @@ def test_bridge_and_http_answer_the_same_refine_and_passport() -> None:
         "grant_scopes": ["shopping"],
         "facts": [{"type": "measurement", "value": "chest 92", "unit": "cm"}],
     }
+
     def shape(payload: dict[str, Any]) -> dict[str, Any]:
         """The same answer with the generated ids taken out: two stores mint different ones."""
         return {
@@ -186,10 +188,27 @@ def test_the_demo_bundle_carries_the_engine_it_imports() -> None:
         "shopping_agent/connectors/fixture_page.py",
         "shopping_agent/ranking/config.py",
         "shopping_agent/data/fixtures",
-        "shopping_agent/static/app.js",
     ]
     for path in required:
         assert any(name == path or name.startswith(path + "/") for name in names), (
             f"{path} is not in the demo bundle"
         )
     assert not any("__pycache__" in name or name.endswith(".pyc") for name in names)
+    assert not any(name.startswith("shopping_agent/static/") for name in names), (
+        "the client's shell is copied into demo/dist, not bundled into the engine zip"
+    )
+
+
+def test_the_demo_shell_points_at_a_bundle_it_ships() -> None:
+    backend = Path(__file__).resolve().parents[1]
+    dist = backend / "demo" / "dist"
+    shell = dist / "index.html"
+    if not shell.exists():
+        import pytest
+
+        pytest.skip("demo bundle not built — run `python demo/build.py`")
+    html = shell.read_text(encoding="utf-8")
+    assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', html)
+    assert assets, "the demo shell loads no hashed bundle — the demo would render nothing"
+    for asset in assets:
+        assert (dist / asset.lstrip("/")).is_file(), f"{asset} is referenced but not in demo/dist"

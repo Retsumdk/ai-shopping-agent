@@ -19,3 +19,6 @@ htmlcov/
 *.db
 *.sqlite3
 .env
+
+# Vite build metadata inside the served directory (the hashed assets are committed)
+backend/shopping_agent/static/.vite/
