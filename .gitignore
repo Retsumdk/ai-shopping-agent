@@ -1,3 +1,8 @@
+# Node (the React client under frontend/)
+node_modules/
+frontend/dist/
+frontend/.vite/
+
 # Python
 .venv/
 __pycache__/
