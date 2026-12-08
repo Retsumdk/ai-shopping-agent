@@ -26,6 +26,8 @@ jobs:
         run: .venv/bin/mypy shopping_agent tests
       - name: Import boundaries
         run: .venv/bin/lint-imports
+      - name: Acceptance traceability
+        run: .venv/bin/python scripts/check_acceptance.py
       - name: Tests and coverage
         run: .venv/bin/python -m pytest --cov=shopping_agent --cov-report=term-missing
       - name: Build

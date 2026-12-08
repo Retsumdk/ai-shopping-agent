@@ -25,6 +25,7 @@ open http://localhost:8000/          # the installable app (the API is under /ap
 ```bash
 cd backend
 .venv/bin/ruff check . && .venv/bin/mypy shopping_agent tests && .venv/bin/lint-imports
+.venv/bin/python scripts/check_acceptance.py   # every acceptance criterion has a named test
 .venv/bin/python -m pytest --cov=shopping_agent
 .venv/bin/python -m playwright install chromium   # once
 bash tests/e2e/run_e2e.sh
