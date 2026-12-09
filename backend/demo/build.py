@@ -76,13 +76,17 @@ def build() -> Path:
     (DIST / "icons").mkdir(parents=True)
 
     shell = (STATIC / "index.html").read_text(encoding="utf-8")
-    (DIST / "index.html").write_text(rewrite_shell(shell), encoding="utf-8")
     for path in sorted(STATIC.rglob("*")):
         if not path.is_file() or ".vite" in path.parts:
             continue
         target = DIST / path.relative_to(STATIC)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
+    # The rewritten shell is written *after* the copy, never before: the loop above copies
+    # ``static/index.html`` too, and writing first let it overwrite the Pyodide loader and
+    # ``/boot.js`` — the published demo then had no boot script and answered 501 to every
+    # action. Order is the contract; ``tests/test_demo_page.py`` proves it against a browser.
+    (DIST / "index.html").write_text(rewrite_shell(shell), encoding="utf-8")
     shutil.copyfile(WEB / "boot.js", DIST / "boot.js")
 
     count = zip_engine(DIST / "py.zip")
