@@ -13,13 +13,17 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
       - name: Install
         run: |
           uv venv .venv
           uv pip install --python .venv/bin/python -e ".[dev]"
+      - name: Browser for the accessibility suite
+        # tests/test_a11y.py drives a real Chromium through Playwright; without
+        # this step four tests error out rather than run.
+        run: .venv/bin/python -m playwright install --with-deps chromium
       - name: Lint
         run: .venv/bin/ruff check .
       - name: Types
@@ -32,3 +36,20 @@ jobs:
         run: .venv/bin/python -m pytest --cov=shopping_agent --cov-report=term-missing
       - name: Build
         run: uv build --wheel
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
